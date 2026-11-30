@@ -65,9 +65,13 @@
                                         <td>{{ $placement->poolLabel() }}</td>
                                         <td>{{ $placement->position }}</td>
                                         <td>
-                                            {{ $placement->tree?->name ?: '—' }}
-                                            @if (filled($placement->tree?->user_name))
-                                                <div class="text-secondary">{{ $placement->tree->user_name }}</div>
+                                            @if ((int) $placement->tree_id === \App\Models\UserAutoPoolTree::TREE_NONE)
+                                                Available
+                                            @else
+                                                {{ $placement->tree?->name ?: '—' }}
+                                                @if (filled($placement->tree?->user_name))
+                                                    <div class="text-secondary">{{ $placement->tree->user_name }}</div>
+                                                @endif
                                             @endif
                                         </td>
                                     </tr>

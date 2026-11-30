@@ -47,9 +47,10 @@ class Package extends Model
     }
 
     /**
-     * Auto pool this package fills. The stored diamond name is DAIMOND.
+     * Auto pool this package fills. 1 is silver, 2 is gold, and 3 is diamond.
+     * The stored diamond name is DAIMOND.
      */
-    public function poolType(): ?string
+    public function poolType(): ?int
     {
         $name = strtolower($this->package_name);
 

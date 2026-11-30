@@ -20,14 +20,14 @@ class UserAutoPoolTree extends Model
 
     public const POSITION_TWO = 2;
 
-    public const POOL_SILVER = 'silver';
+    public const POOL_SILVER = 1;
 
-    public const POOL_GOLD = 'gold';
+    public const POOL_GOLD = 2;
 
-    public const POOL_DIAMOND = 'diamond';
+    public const POOL_DIAMOND = 3;
 
     /**
-     * @var list<string>
+     * @var list<int>
      */
     public const POOLS = [
         self::POOL_SILVER,
@@ -59,7 +59,31 @@ class UserAutoPoolTree extends Model
         return [
             'tree_id' => 'integer',
             'position' => 'integer',
+            'pool_type' => 'integer',
         ];
+    }
+
+    /**
+     * 1 is silver, 2 is gold, and 3 is diamond. A slug such as silver is accepted.
+     */
+    public static function normalizePool(string|int|null $pool): ?int
+    {
+        if ($pool === null || $pool === '') {
+            return null;
+        }
+
+        if (is_int($pool) || (is_string($pool) && ctype_digit($pool))) {
+            $id = (int) $pool;
+
+            return in_array($id, self::POOLS, true) ? $id : null;
+        }
+
+        return match (strtolower(trim((string) $pool))) {
+            'silver' => self::POOL_SILVER,
+            'gold' => self::POOL_GOLD,
+            'diamond', 'daimond' => self::POOL_DIAMOND,
+            default => null,
+        };
     }
 
     /**
@@ -73,7 +97,7 @@ class UserAutoPoolTree extends Model
     }
 
     /**
-     * Parent member this seat sits under. tree_id 0 means there is no parent.
+     * Member sitting in this seat. tree_id 0 means the seat is available.
      *
      * @return BelongsTo<User, $this>
      */
@@ -84,16 +108,16 @@ class UserAutoPoolTree extends Model
 
     public function poolLabel(): string
     {
-        return match ($this->pool_type) {
+        return match ((int) $this->pool_type) {
             self::POOL_SILVER => 'Silver',
             self::POOL_GOLD => 'Gold',
             self::POOL_DIAMOND => 'Diamond',
-            default => ucfirst((string) $this->pool_type),
+            default => (string) $this->pool_type,
         };
     }
 
     /**
-     * Place every qualified member who has not entered a pool yet.
+     * Place every qualified member whose qualification status is 0.
      * Earlier qualified_at dates are seated first. Left is position 1 and right is position 2, matching the member's place under their sponsor. A filled side spills down that same side.
      */
     public static function placeQualified(): int
@@ -101,12 +125,9 @@ class UserAutoPoolTree extends Model
         return DB::transaction(function (): int {
             $pending = UserPackageQualification::query()
                 ->with(['user', 'package'])
-                ->where('is_qualified', true)
-                ->where('status', UserPackageQualification::STATUS_WAITING)
-                ->whereNotNull('package_id')
-                ->orderByRaw('case when qualified_at is null then 1 else 0 end')
-                ->orderBy('qualified_at')
-                ->orderBy('id')
+                ->where('is_qualified', 1)
+                ->where('status', '0')
+                ->orderBy('qualified_at', 'asc')
                 ->get();
             $entered = 0;
 
@@ -121,30 +142,25 @@ class UserAutoPoolTree extends Model
     }
 
     /**
-     * Seat the earliest qualified member who has not entered a pool yet.
-     * One cron run inserts one seat.
+     * Seat one row: is_qualified = 1 and status = '0', earliest qualified_at, limit 1.
      */
     public static function placeNextQualified(): int
     {
         return DB::transaction(function (): int {
-            $pending = UserPackageQualification::query()
+            $qualification = UserPackageQualification::query()
                 ->with(['user', 'package'])
-                ->where('is_qualified', true)
-                ->where('status', UserPackageQualification::STATUS_WAITING)
-                ->whereNotNull('package_id')
-                ->orderByRaw('case when qualified_at is null then 1 else 0 end')
-                ->orderBy('qualified_at')
-                ->orderBy('id')
+                ->where('is_qualified', 1)
+                ->where('status', '0')
+                ->orderBy('qualified_at', 'asc')
+                ->limit(1)
                 ->lockForUpdate()
-                ->get();
+                ->first();
 
-            foreach ($pending as $qualification) {
-                if (static::enterQualification($qualification)) {
-                    return 1;
-                }
+            if (! $qualification instanceof UserPackageQualification) {
+                return 0;
             }
 
-            return 0;
+            return static::enterQualification($qualification) ? 1 : 0;
         });
     }
 
@@ -169,17 +185,14 @@ class UserAutoPoolTree extends Model
         $seat = static::query()
             ->where('user_id', $user->getKey())
             ->where('pool_type', $pool)
+            ->orderBy('position')
             ->orderBy('id')
             ->first();
 
         if (! $seat instanceof self) {
-            [$treeId, $position] = static::seatBesideSponsor($user, $pool);
-            $seat = static::query()->create([
-                'user_id' => $user->getKey(),
-                'tree_id' => $treeId,
-                'position' => $position,
-                'pool_type' => $pool,
-            ]);
+            static::occupySponsorSeat($user, $pool);
+            $seat = static::openSeats($user, $pool);
+            static::attachWaitingDownline($user, $pool);
         }
 
         $qualification->update([
@@ -191,66 +204,140 @@ class UserAutoPoolTree extends Model
     }
 
     /**
-     * Parent seat and side for this member. A missing sponsor seat starts a new root.
-     *
-     * @return array{0: int, 1: int}
+     * Left and right seats for this member. tree_id 0 means the seat is available.
      */
-    private static function seatBesideSponsor(User $user, string $pool): array
+    private static function openSeats(User $user, int $pool): self
     {
+        $left = static::query()->create([
+            'user_id' => $user->getKey(),
+            'tree_id' => self::TREE_NONE,
+            'position' => self::POSITION_ONE,
+            'pool_type' => $pool,
+        ]);
+        static::query()->create([
+            'user_id' => $user->getKey(),
+            'tree_id' => self::TREE_NONE,
+            'position' => self::POSITION_TWO,
+            'pool_type' => $pool,
+        ]);
+
+        return $left;
+    }
+
+    /**
+     * Put this member in the sponsor's open seat on their side. A filled seat spills down that side.
+     */
+    private static function occupySponsorSeat(User $user, int $pool): void
+    {
+        $sponsor = $user->sponsor();
+
+        if (! $sponsor instanceof User || $sponsor->is($user)) {
+            return;
+        }
+
         $side = strtolower((string) $user->position) === 'right'
             ? self::POSITION_TWO
             : self::POSITION_ONE;
-        $parentId = static::seatedSponsorId($user, $pool);
-
-        if ($parentId === null) {
-            return [self::TREE_NONE, self::POSITION_ONE];
-        }
-
+        $holderId = (int) $sponsor->getKey();
         $seen = [];
 
-        while (! isset($seen[$parentId])) {
-            $seen[$parentId] = true;
-            $child = static::query()
+        while (! isset($seen[$holderId])) {
+            $seen[$holderId] = true;
+            $slot = static::query()
+                ->where('user_id', $holderId)
                 ->where('pool_type', $pool)
-                ->where('tree_id', $parentId)
                 ->where('position', $side)
                 ->orderBy('id')
                 ->first();
 
-            if (! $child instanceof self) {
-                return [$parentId, $side];
+            if (! $slot instanceof self) {
+                return;
             }
 
-            $parentId = (int) $child->user_id;
-        }
+            if ((int) $slot->tree_id === self::TREE_NONE) {
+                $slot->update(['tree_id' => $user->getKey()]);
 
-        return [self::TREE_NONE, $side];
+                return;
+            }
+
+            $holderId = (int) $slot->tree_id;
+        }
     }
 
     /**
-     * Nearest upline who already holds a seat in this pool.
+     * Members already in this pool who joined under this sponsor, but found no seat because the sponsor was not seated yet.
      */
-    private static function seatedSponsorId(User $user, string $pool): ?int
+    private static function attachWaitingDownline(User $user, int $pool): void
     {
-        $seen = [(int) $user->getKey() => true];
-        $sponsor = $user->sponsor();
+        $names = array_values(array_unique(array_filter([
+            mb_strtolower(trim((string) $user->user_name)),
+            mb_strtolower(trim((string) $user->name)),
+        ], fn (string $name): bool => $name !== '')));
 
-        while ($sponsor instanceof User && ! isset($seen[(int) $sponsor->getKey()])) {
-            $seen[(int) $sponsor->getKey()] = true;
-            $seated = static::query()
-                ->where('user_id', $sponsor->getKey())
-                ->where('pool_type', $pool)
-                ->orderBy('id')
-                ->exists();
-
-            if ($seated) {
-                return (int) $sponsor->getKey();
-            }
-
-            $sponsor = $sponsor->sponsor();
+        if ($names === []) {
+            return;
         }
 
-        return null;
+        $children = User::query()
+            ->whereKeyNot($user->getKey())
+            ->where(function ($query) use ($names): void {
+                foreach ($names as $name) {
+                    $query->orWhereRaw('LOWER(sponsor_name) = ?', [$name]);
+                }
+            })
+            ->get();
+
+        if ($children->isEmpty()) {
+            return;
+        }
+
+        $alreadySeated = static::query()
+            ->where('pool_type', $pool)
+            ->where('tree_id', '!=', self::TREE_NONE)
+            ->pluck('tree_id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+        $waitingIds = $children
+            ->filter(function (User $child) use ($pool, $alreadySeated): bool {
+                if (in_array((int) $child->getKey(), $alreadySeated, true)) {
+                    return false;
+                }
+
+                return static::query()
+                    ->where('user_id', $child->getKey())
+                    ->where('pool_type', $pool)
+                    ->exists();
+            })
+            ->map(fn (User $child): int => (int) $child->getKey())
+            ->all();
+
+        if ($waitingIds === []) {
+            return;
+        }
+
+        $seen = [];
+        $qualifications = UserPackageQualification::query()
+            ->with(['user', 'package'])
+            ->whereIn('user_id', $waitingIds)
+            ->where('is_qualified', 1)
+            ->orderBy('qualified_at')
+            ->orderBy('id')
+            ->get();
+
+        foreach ($qualifications as $qualification) {
+            $child = $qualification->user;
+
+            if (! $child instanceof User || isset($seen[$child->getKey()])) {
+                continue;
+            }
+
+            if ($qualification->package?->poolType() !== $pool) {
+                continue;
+            }
+
+            $seen[$child->getKey()] = true;
+            static::occupySponsorSeat($child, $pool);
+        }
     }
 
     /**
@@ -259,27 +346,39 @@ class UserAutoPoolTree extends Model
      *
      * @return array{user: User|null, children: list<array{user: User|null, children: list<array{user: User|null, children: array<int, mixed>}>}>}
      */
-    public static function matrixUnder(User $member, string $pool): array
+    public static function matrixUnder(User $member, string|int $pool): array
     {
+        $poolId = self::normalizePool($pool);
+
+        if ($poolId === null) {
+            return [
+                'user' => null,
+                'children' => [
+                    static::emptyMatrix(1),
+                    static::emptyMatrix(1),
+                ],
+            ];
+        }
+
         $hasSeat = static::query()
             ->where('user_id', $member->getKey())
-            ->where('pool_type', $pool)
+            ->where('pool_type', $poolId)
             ->exists();
-        $direct = static::seatsUnder((int) $member->getKey(), $pool);
+        $direct = static::seatsUnder((int) $member->getKey(), $poolId);
         $childIds = collect($direct)
-            ->filter(fn (?self $seat): bool => $seat?->user instanceof User && ! $seat->user->is($member))
-            ->map(fn (self $seat): int => (int) $seat->user_id)
+            ->map(fn (?self $seat): int => $seat instanceof self ? (int) $seat->tree_id : self::TREE_NONE)
+            ->filter(fn (int $id): bool => $id !== self::TREE_NONE && $id !== (int) $member->getKey())
             ->unique()
             ->values();
         $grandchildren = $childIds->isEmpty()
             ? collect()
             : static::query()
-                ->with('user')
-                ->where('pool_type', $pool)
-                ->whereIn('tree_id', $childIds->all())
+                ->with('tree')
+                ->where('pool_type', $poolId)
+                ->whereIn('user_id', $childIds->all())
                 ->orderBy('id')
                 ->get()
-                ->groupBy(fn (self $seat): int => (int) $seat->tree_id);
+                ->groupBy(fn (self $seat): int => (int) $seat->user_id);
 
         return [
             'user' => $hasSeat ? $member : null,
@@ -296,7 +395,7 @@ class UserAutoPoolTree extends Model
      */
     private static function matrixBranch(?self $seat, User $member, Collection $grandchildren): array
     {
-        $child = $seat?->user;
+        $child = static::occupant($seat);
 
         if (! $child instanceof User || $child->is($member)) {
             return static::emptyMatrix(1);
@@ -304,7 +403,6 @@ class UserAutoPoolTree extends Model
 
         $kids = $grandchildren
             ->get((int) $child->getKey(), collect())
-            ->filter(fn (self $row): bool => $row->user instanceof User && ! $row->user->is($child))
             ->unique('position')
             ->keyBy('position');
 
@@ -322,12 +420,21 @@ class UserAutoPoolTree extends Model
      */
     private static function matrixLeaf(?self $seat): array
     {
-        $user = $seat?->user;
-
         return [
-            'user' => $user instanceof User ? $user : null,
+            'user' => static::occupant($seat),
             'children' => [],
         ];
+    }
+
+    private static function occupant(?self $seat): ?User
+    {
+        if (! $seat instanceof self || (int) $seat->tree_id === self::TREE_NONE) {
+            return null;
+        }
+
+        $user = $seat->tree;
+
+        return $user instanceof User ? $user : null;
     }
 
     /**
@@ -355,7 +462,7 @@ class UserAutoPoolTree extends Model
      *
      * @return array<int, self|null>
      */
-    private static function seatsUnder(int $parentId, string $pool): array
+    private static function seatsUnder(int $parentId, int $pool): array
     {
         if ($parentId === self::TREE_NONE) {
             return [
@@ -365,9 +472,9 @@ class UserAutoPoolTree extends Model
         }
 
         $rows = static::query()
-            ->with('user')
+            ->with('tree')
             ->where('pool_type', $pool)
-            ->where('tree_id', $parentId)
+            ->where('user_id', $parentId)
             ->orderBy('id')
             ->get()
             ->unique('position')

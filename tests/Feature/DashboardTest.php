@@ -857,14 +857,14 @@ class DashboardTest extends TestCase
         ]);
 
         UserAutoPoolTree::factory()->create([
-            'user_id' => $member->id,
-            'tree_id' => $parent->id,
+            'user_id' => $parent->id,
+            'tree_id' => $member->id,
             'position' => UserAutoPoolTree::POSITION_ONE,
             'pool_type' => UserAutoPoolTree::POOL_SILVER,
         ]);
         UserAutoPoolTree::factory()->positionTwo()->create([
-            'user_id' => $child->id,
-            'tree_id' => $member->id,
+            'user_id' => $member->id,
+            'tree_id' => $child->id,
             'pool_type' => UserAutoPoolTree::POOL_SILVER,
         ]);
 

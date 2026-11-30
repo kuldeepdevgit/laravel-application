@@ -8,7 +8,6 @@ use App\Models\OrderPayment;
 use App\Models\Package;
 use App\Models\Template;
 use App\Models\User;
-use App\Models\UserAutoPoolTree;
 use App\Models\UserPackageQualification;
 use App\Models\WalletEntry;
 use App\Services\FranchiseIncomeCache;
@@ -46,9 +45,9 @@ class DashboardController extends Controller
     public function section(Request $request, string $section, FranchiseIncomeCache $franchiseIncomeCache): View|RedirectResponse
     {
         $matrixPool = match ($section) {
-            'matrix-2x-silver' => UserAutoPoolTree::POOL_SILVER,
-            'matrix-2x-gold' => UserAutoPoolTree::POOL_GOLD,
-            'matrix-2x-diamond' => UserAutoPoolTree::POOL_DIAMOND,
+            'matrix-2x-silver' => 'silver',
+            'matrix-2x-gold' => 'gold',
+            'matrix-2x-diamond' => 'diamond',
             default => null,
         };
 

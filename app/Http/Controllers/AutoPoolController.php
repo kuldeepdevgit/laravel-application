@@ -12,13 +12,14 @@ class AutoPoolController extends Controller
 {
     public function show(Request $request): View
     {
-        $pool = $request->string('pool')->toString();
+        $slug = $request->string('pool')->toString();
 
-        if ($pool === '') {
-            $pool = UserAutoPoolTree::POOL_SILVER;
+        if ($slug === '') {
+            $slug = 'silver';
         }
 
-        abort_unless(in_array($pool, UserAutoPoolTree::POOLS, true), 404);
+        $pool = UserAutoPoolTree::normalizePool($slug);
+        abort_unless($pool !== null, 404);
 
         $user = Impersonation::account($request);
         abort_unless($user instanceof User, 403);
@@ -32,12 +33,18 @@ class AutoPoolController extends Controller
         return view('dashboard.autopool', [
             'heading' => $heading,
             'user' => $user,
-            'pool' => $pool,
-            'autoPoolSeat' => $user->autoPoolTrees()->with('tree')->where('pool_type', $pool)->first(),
-            'autoPoolChildren' => UserAutoPoolTree::query()
+            'pool' => $slug,
+            'autoPoolSeat' => UserAutoPoolTree::query()
                 ->with('user')
                 ->where('tree_id', $user->getKey())
                 ->where('pool_type', $pool)
+                ->orderBy('id')
+                ->first(),
+            'autoPoolChildren' => UserAutoPoolTree::query()
+                ->with('tree')
+                ->where('user_id', $user->getKey())
+                ->where('pool_type', $pool)
+                ->where('tree_id', '!=', UserAutoPoolTree::TREE_NONE)
                 ->orderBy('position')
                 ->orderBy('id')
                 ->get(),
@@ -49,29 +56,34 @@ class AutoPoolController extends Controller
     {
         $search = trim($request->string('q')->toString());
         $pool = $request->string('pool')->toString();
+        $poolId = UserAutoPoolTree::normalizePool($pool);
 
-        if (! in_array($pool, UserAutoPoolTree::POOLS, true)) {
+        if ($poolId === null) {
             $pool = '';
         }
 
         $placements = UserAutoPoolTree::query()
             ->with(['user', 'tree'])
-            ->when($pool !== '', function ($query) use ($pool): void {
-                $query->where('pool_type', $pool);
+            ->when($poolId !== null, function ($query) use ($poolId): void {
+                $query->where('pool_type', $poolId);
             })
             ->when($search !== '', function ($query) use ($search): void {
                 $like = '%'.addcslashes($search, '%_\\').'%';
-                $query->where(function ($inner) use ($like): void {
-                    $inner->where('pool_type', 'like', $like)
-                        ->orWhereHas('user', function ($users) use ($like): void {
-                            $users->where('name', 'like', $like)
-                                ->orWhere('user_name', 'like', $like)
-                                ->orWhere('email', 'like', $like);
-                        })
+                $searchPool = UserAutoPoolTree::normalizePool($search);
+                $query->where(function ($inner) use ($like, $searchPool): void {
+                    $inner->whereHas('user', function ($users) use ($like): void {
+                        $users->where('name', 'like', $like)
+                            ->orWhere('user_name', 'like', $like)
+                            ->orWhere('email', 'like', $like);
+                    })
                         ->orWhereHas('tree', function ($parents) use ($like): void {
                             $parents->where('name', 'like', $like)
                                 ->orWhere('user_name', 'like', $like);
                         });
+
+                    if ($searchPool !== null) {
+                        $inner->orWhere('pool_type', $searchPool);
+                    }
                 });
             })
             ->latest('id')

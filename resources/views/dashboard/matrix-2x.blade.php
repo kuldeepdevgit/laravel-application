@@ -9,9 +9,9 @@
         <div class="col-6 col-lg-4">
             <article class="stat-card">
                 <span>Placed under</span>
-                <strong>{{ $autoPoolSeat->tree?->name ?: '—' }}</strong>
-                @if (filled($autoPoolSeat->tree?->user_name))
-                    <small>{{ $autoPoolSeat->tree->user_name }}</small>
+                <strong>{{ $autoPoolSeat->user?->name ?: '—' }}</strong>
+                @if (filled($autoPoolSeat->user?->user_name))
+                    <small>{{ $autoPoolSeat->user->user_name }}</small>
                 @endif
             </article>
         </div>
