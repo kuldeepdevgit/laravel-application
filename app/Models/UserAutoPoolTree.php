@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class UserAutoPoolTree extends Model
 {
@@ -89,6 +90,138 @@ class UserAutoPoolTree extends Model
             self::POOL_DIAMOND => 'Diamond',
             default => ucfirst((string) $this->pool_type),
         };
+    }
+
+    /**
+     * Place every qualified member who has not entered a pool yet.
+     * Earlier qualified_at dates are seated first. Left is position 1 and right is position 2, matching the member's place under their sponsor. A filled side spills down that same side.
+     */
+    public static function placeQualified(): int
+    {
+        return DB::transaction(function (): int {
+            $pending = UserPackageQualification::query()
+                ->with(['user', 'package'])
+                ->where('is_qualified', true)
+                ->whereNull('auto_pool_tree_id')
+                ->whereNotNull('package_id')
+                ->orderByRaw('case when qualified_at is null then 1 else 0 end')
+                ->orderBy('qualified_at')
+                ->orderBy('id')
+                ->get();
+            $entered = 0;
+
+            foreach ($pending as $qualification) {
+                if (static::enterQualification($qualification)) {
+                    $entered++;
+                }
+            }
+
+            return $entered;
+        });
+    }
+
+    /**
+     * Seat this qualification and record that seat on the qualification row.
+     */
+    private static function enterQualification(UserPackageQualification $qualification): bool
+    {
+        $user = $qualification->user;
+        $package = $qualification->package;
+
+        if (! $user instanceof User || ! $package instanceof Package) {
+            return false;
+        }
+
+        $pool = $package->poolType();
+
+        if ($pool === null) {
+            return false;
+        }
+
+        $seat = static::query()
+            ->where('user_id', $user->getKey())
+            ->where('pool_type', $pool)
+            ->orderBy('id')
+            ->first();
+
+        if (! $seat instanceof self) {
+            [$treeId, $position] = static::seatBesideSponsor($user, $pool);
+            $seat = static::query()->create([
+                'user_id' => $user->getKey(),
+                'tree_id' => $treeId,
+                'position' => $position,
+                'pool_type' => $pool,
+            ]);
+        }
+
+        $qualification->update([
+            'auto_pool_tree_id' => $seat->getKey(),
+        ]);
+
+        return true;
+    }
+
+    /**
+     * Parent seat and side for this member. A missing sponsor seat starts a new root.
+     *
+     * @return array{0: int, 1: int}
+     */
+    private static function seatBesideSponsor(User $user, string $pool): array
+    {
+        $side = strtolower((string) $user->position) === 'right'
+            ? self::POSITION_TWO
+            : self::POSITION_ONE;
+        $parentId = static::seatedSponsorId($user, $pool);
+
+        if ($parentId === null) {
+            return [self::TREE_NONE, self::POSITION_ONE];
+        }
+
+        $seen = [];
+
+        while (! isset($seen[$parentId])) {
+            $seen[$parentId] = true;
+            $child = static::query()
+                ->where('pool_type', $pool)
+                ->where('tree_id', $parentId)
+                ->where('position', $side)
+                ->orderBy('id')
+                ->first();
+
+            if (! $child instanceof self) {
+                return [$parentId, $side];
+            }
+
+            $parentId = (int) $child->user_id;
+        }
+
+        return [self::TREE_NONE, $side];
+    }
+
+    /**
+     * Nearest upline who already holds a seat in this pool.
+     */
+    private static function seatedSponsorId(User $user, string $pool): ?int
+    {
+        $seen = [(int) $user->getKey() => true];
+        $sponsor = $user->sponsor();
+
+        while ($sponsor instanceof User && ! isset($seen[(int) $sponsor->getKey()])) {
+            $seen[(int) $sponsor->getKey()] = true;
+            $seated = static::query()
+                ->where('user_id', $sponsor->getKey())
+                ->where('pool_type', $pool)
+                ->orderBy('id')
+                ->exists();
+
+            if ($seated) {
+                return (int) $sponsor->getKey();
+            }
+
+            $sponsor = $sponsor->sponsor();
+        }
+
+        return null;
     }
 
     /**

@@ -43,6 +43,7 @@
                                     <th scope="col">Self BV</th>
                                     <th scope="col">Direct selling BV</th>
                                     <th scope="col">Status</th>
+                                    <th scope="col">Auto pool</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -61,6 +62,14 @@
                                         <td>{{ number_format((float) $qualification->direct_bv, 2) }}</td>
                                         <td>
                                             <span class="member-pill {{ $qualification->is_qualified ? 'is-active' : 'is-inactive' }}">{{ $qualification->is_qualified ? 'Qualified' : 'Not qualified' }}</span>
+                                        </td>
+                                        <td>
+                                            @if ($qualification->autoPoolTree instanceof \App\Models\UserAutoPoolTree)
+                                                <span class="member-pill is-active">Entered</span>
+                                                <div class="text-secondary">{{ $qualification->user?->user_name ?: '—' }} · {{ $qualification->autoPoolTree->poolLabel() }}</div>
+                                            @else
+                                                —
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

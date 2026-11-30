@@ -82,7 +82,7 @@ class PackageController extends Controller
         $search = trim($request->string('q')->toString());
         $qualifications = UserPackageQualification::query()
             ->where('is_qualified', true)
-            ->with(['user', 'package'])
+            ->with(['user', 'package', 'autoPoolTree'])
             ->when($search !== '', function ($query) use ($search): void {
                 $like = '%'.addcslashes($search, '%_\\').'%';
                 $query->where(function ($inner) use ($like): void {

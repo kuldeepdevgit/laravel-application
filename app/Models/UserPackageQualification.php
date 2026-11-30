@@ -22,6 +22,7 @@ class UserPackageQualification extends Model
         'direct_bv',
         'is_qualified',
         'qualified_at',
+        'auto_pool_tree_id',
     ];
 
     /**
@@ -35,6 +36,7 @@ class UserPackageQualification extends Model
             'direct_bv' => 'decimal:2',
             'is_qualified' => 'boolean',
             'qualified_at' => 'datetime',
+            'auto_pool_tree_id' => 'integer',
         ];
     }
 
@@ -79,7 +81,10 @@ class UserPackageQualification extends Model
         $packages = static::packagesFor($selfBv, $directBv);
 
         if ($packages->isEmpty()) {
-            return new Collection([static::storeUnqualified($user, $selfBv, $directBv)]);
+            $row = static::storeUnqualified($user, $selfBv, $directBv);
+            UserAutoPoolTree::placeQualified();
+
+            return new Collection([$row]);
         }
 
         $packageIds = $packages->map(fn (Package $package): int => (int) $package->getKey())->all();
@@ -118,6 +123,8 @@ class UserPackageQualification extends Model
                 ],
             ));
         }
+
+        UserAutoPoolTree::placeQualified();
 
         return $rows;
     }
@@ -192,5 +199,15 @@ class UserPackageQualification extends Model
     public function package(): BelongsTo
     {
         return $this->belongsTo(Package::class);
+    }
+
+    /**
+     * Auto pool seat this qualification entered.
+     *
+     * @return BelongsTo<UserAutoPoolTree, $this>
+     */
+    public function autoPoolTree(): BelongsTo
+    {
+        return $this->belongsTo(UserAutoPoolTree::class);
     }
 }

@@ -47,6 +47,21 @@ class Package extends Model
     }
 
     /**
+     * Auto pool this package fills. The stored diamond name is DAIMOND.
+     */
+    public function poolType(): ?string
+    {
+        $name = strtolower($this->package_name);
+
+        return match (true) {
+            str_contains($name, 'silver') => UserAutoPoolTree::POOL_SILVER,
+            str_contains($name, 'gold') => UserAutoPoolTree::POOL_GOLD,
+            str_contains($name, 'diamond'), str_contains($name, 'daimond') => UserAutoPoolTree::POOL_DIAMOND,
+            default => null,
+        };
+    }
+
+    /**
      * Highest active package this BV qualifies for.
      */
     public static function forBv(float $bv): ?self
