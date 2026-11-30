@@ -118,9 +118,40 @@ class UserAutoPoolTree extends Model
 
     /**
      * Place every qualified member whose qualification status is 0.
-     * Earlier qualified_at dates are seated first. Left is position 1 and right is position 2, matching the member's place under their sponsor. A filled side spills down that same side.
+     * A sponsor seat is updated first. The member's own seats are inserted after that update.
      */
     public static function placeQualified(): int
+    {
+        return DB::transaction(function (): int {
+            $entered = 0;
+
+            do {
+                $pending = UserPackageQualification::query()
+                    ->with(['user', 'package'])
+                    ->where('is_qualified', 1)
+                    ->where('status', '0')
+                    ->orderBy('qualified_at', 'asc')
+                    ->get();
+                $placed = 0;
+
+                foreach ($pending as $qualification) {
+                    if (static::enterQualification($qualification)) {
+                        $placed++;
+                    }
+                }
+
+                $entered += $placed;
+            } while ($placed > 0);
+
+            return $entered;
+        });
+    }
+
+    /**
+     * Seat one member: is_qualified = 1 and status = '0', earliest qualified_at who can take an open seat.
+     * tree_id is updated before that member's rows are inserted.
+     */
+    public static function placeNextQualified(): int
     {
         return DB::transaction(function (): int {
             $pending = UserPackageQualification::query()
@@ -128,39 +159,16 @@ class UserAutoPoolTree extends Model
                 ->where('is_qualified', 1)
                 ->where('status', '0')
                 ->orderBy('qualified_at', 'asc')
+                ->lockForUpdate()
                 ->get();
-            $entered = 0;
 
             foreach ($pending as $qualification) {
                 if (static::enterQualification($qualification)) {
-                    $entered++;
+                    return 1;
                 }
             }
 
-            return $entered;
-        });
-    }
-
-    /**
-     * Seat one row: is_qualified = 1 and status = '0', earliest qualified_at, limit 1.
-     */
-    public static function placeNextQualified(): int
-    {
-        return DB::transaction(function (): int {
-            $qualification = UserPackageQualification::query()
-                ->with(['user', 'package'])
-                ->where('is_qualified', 1)
-                ->where('status', '0')
-                ->orderBy('qualified_at', 'asc')
-                ->limit(1)
-                ->lockForUpdate()
-                ->first();
-
-            if (! $qualification instanceof UserPackageQualification) {
-                return 0;
-            }
-
-            return static::enterQualification($qualification) ? 1 : 0;
+            return 0;
         });
     }
 
@@ -190,9 +198,13 @@ class UserAutoPoolTree extends Model
             ->first();
 
         if (! $seat instanceof self) {
-            static::occupySponsorSeat($user, $pool);
+            $sponsor = $user->sponsor();
+
+            if ($sponsor instanceof User && ! $sponsor->is($user) && ! static::occupySponsorSeat($user, $pool)) {
+                return false;
+            }
+
             $seat = static::openSeats($user, $pool);
-            static::attachWaitingDownline($user, $pool);
         }
 
         $qualification->update([
@@ -225,14 +237,14 @@ class UserAutoPoolTree extends Model
     }
 
     /**
-     * Put this member in the sponsor's open seat on their side. A filled seat spills down that side.
+     * Update the sponsor's open seat on this member's side. A filled seat spills down that side.
      */
-    private static function occupySponsorSeat(User $user, int $pool): void
+    private static function occupySponsorSeat(User $user, int $pool): bool
     {
         $sponsor = $user->sponsor();
 
         if (! $sponsor instanceof User || $sponsor->is($user)) {
-            return;
+            return false;
         }
 
         $side = strtolower((string) $user->position) === 'right'
@@ -251,93 +263,26 @@ class UserAutoPoolTree extends Model
                 ->first();
 
             if (! $slot instanceof self) {
-                return;
+                return false;
             }
 
             if ((int) $slot->tree_id === self::TREE_NONE) {
-                $slot->update(['tree_id' => $user->getKey()]);
+                $updated = static::query()
+                    ->whereKey($slot->getKey())
+                    ->where('tree_id', self::TREE_NONE)
+                    ->update(['tree_id' => $user->getKey()]);
 
-                return;
+                if ($updated === 1) {
+                    return true;
+                }
+
+                continue;
             }
 
             $holderId = (int) $slot->tree_id;
         }
-    }
 
-    /**
-     * Members already in this pool who joined under this sponsor, but found no seat because the sponsor was not seated yet.
-     */
-    private static function attachWaitingDownline(User $user, int $pool): void
-    {
-        $names = array_values(array_unique(array_filter([
-            mb_strtolower(trim((string) $user->user_name)),
-            mb_strtolower(trim((string) $user->name)),
-        ], fn (string $name): bool => $name !== '')));
-
-        if ($names === []) {
-            return;
-        }
-
-        $children = User::query()
-            ->whereKeyNot($user->getKey())
-            ->where(function ($query) use ($names): void {
-                foreach ($names as $name) {
-                    $query->orWhereRaw('LOWER(sponsor_name) = ?', [$name]);
-                }
-            })
-            ->get();
-
-        if ($children->isEmpty()) {
-            return;
-        }
-
-        $alreadySeated = static::query()
-            ->where('pool_type', $pool)
-            ->where('tree_id', '!=', self::TREE_NONE)
-            ->pluck('tree_id')
-            ->map(fn (mixed $id): int => (int) $id)
-            ->all();
-        $waitingIds = $children
-            ->filter(function (User $child) use ($pool, $alreadySeated): bool {
-                if (in_array((int) $child->getKey(), $alreadySeated, true)) {
-                    return false;
-                }
-
-                return static::query()
-                    ->where('user_id', $child->getKey())
-                    ->where('pool_type', $pool)
-                    ->exists();
-            })
-            ->map(fn (User $child): int => (int) $child->getKey())
-            ->all();
-
-        if ($waitingIds === []) {
-            return;
-        }
-
-        $seen = [];
-        $qualifications = UserPackageQualification::query()
-            ->with(['user', 'package'])
-            ->whereIn('user_id', $waitingIds)
-            ->where('is_qualified', 1)
-            ->orderBy('qualified_at')
-            ->orderBy('id')
-            ->get();
-
-        foreach ($qualifications as $qualification) {
-            $child = $qualification->user;
-
-            if (! $child instanceof User || isset($seen[$child->getKey()])) {
-                continue;
-            }
-
-            if ($qualification->package?->poolType() !== $pool) {
-                continue;
-            }
-
-            $seen[$child->getKey()] = true;
-            static::occupySponsorSeat($child, $pool);
-        }
+        return false;
     }
 
     /**

@@ -99,7 +99,7 @@ class AutoPoolPlacementTest extends TestCase
             'qualified_at' => '2026-11-23 10:00:00',
         ]);
 
-        $this->assertSame(6, UserAutoPoolTree::placeQualified());
+        $this->assertSame(5, UserAutoPoolTree::placeQualified());
 
         $sponsorSeat = $sponsorRow->refresh()->autoPoolTree;
         $leftSeat = $leftRow->refresh()->autoPoolTree;
@@ -159,11 +159,9 @@ class AutoPoolPlacementTest extends TestCase
         $this->assertSame($sponsor->id, $goldSeat->user_id);
         $this->assertSame(2, UserAutoPoolTree::query()->where('user_id', $sponsor->id)->where('pool_type', UserAutoPoolTree::POOL_GOLD)->count());
 
-        $this->assertInstanceOf(UserAutoPoolTree::class, $diamondSeat);
-        $this->assertSame(UserAutoPoolTree::POOL_DIAMOND, $diamondSeat->pool_type);
-        $this->assertSame($left->id, $diamondSeat->user_id);
-        $this->assertSame(UserAutoPoolTree::TREE_NONE, $diamondSeat->tree_id);
-        $this->assertSame(2, UserAutoPoolTree::query()->where('user_id', $left->id)->where('pool_type', UserAutoPoolTree::POOL_DIAMOND)->count());
+        $this->assertNull($diamondSeat);
+        $this->assertSame(UserPackageQualification::STATUS_WAITING, $diamondRow->status);
+        $this->assertSame(0, UserAutoPoolTree::query()->where('pool_type', UserAutoPoolTree::POOL_DIAMOND)->count());
 
         $this->assertSame(0, UserAutoPoolTree::query()->where('user_id', $waiting->id)->count());
         $waitingRow = $waiting->packageQualifications()->first();
@@ -171,7 +169,7 @@ class AutoPoolPlacementTest extends TestCase
         $this->assertSame(UserPackageQualification::STATUS_WAITING, $waitingRow?->status);
         $this->assertSame(UserPackageQualification::STATUS_ENTERED, $sponsorRow->status);
         $this->assertSame(0, UserAutoPoolTree::placeQualified());
-        $this->assertSame(12, UserAutoPoolTree::query()->count());
+        $this->assertSame(10, UserAutoPoolTree::query()->count());
     }
 
     public function test_refreshing_a_qualification_enters_the_member_in_the_auto_pool(): void
@@ -377,7 +375,7 @@ class AutoPoolPlacementTest extends TestCase
         $this->assertSame(1, UserPackageQualification::query()->where('user_id', $entered->id)->value('status'));
     }
 
-    public function test_a_member_is_placed_on_the_sponsor_side_before_the_sponsor_is_seated(): void
+    public function test_tree_id_is_updated_before_the_new_member_rows_are_inserted(): void
     {
         $sponsor = User::factory()->create([
             'user_name' => 'GSI8500001',
@@ -419,10 +417,9 @@ class AutoPoolPlacementTest extends TestCase
         ]);
 
         $this->assertSame(1, UserAutoPoolTree::placeNextQualified());
-        $this->assertSame(2, UserAutoPoolTree::query()->where('user_id', $left->id)->where('tree_id', UserAutoPoolTree::TREE_NONE)->count());
-
-        $this->assertSame(1, UserAutoPoolTree::placeNextQualified());
-        $this->assertSame(2, UserAutoPoolTree::query()->where('user_id', $right->id)->where('tree_id', UserAutoPoolTree::TREE_NONE)->count());
+        $this->assertSame(2, UserAutoPoolTree::query()->where('user_id', $sponsor->id)->where('tree_id', UserAutoPoolTree::TREE_NONE)->count());
+        $this->assertSame(0, UserAutoPoolTree::query()->where('user_id', $left->id)->count());
+        $this->assertSame(0, UserPackageQualification::query()->where('user_id', $left->id)->value('status'));
 
         $this->assertSame(1, UserAutoPoolTree::placeNextQualified());
         $this->assertDatabaseHas('user_auto_pool_tree', [
@@ -431,11 +428,16 @@ class AutoPoolPlacementTest extends TestCase
             'position' => UserAutoPoolTree::POSITION_ONE,
             'pool_type' => UserAutoPoolTree::POOL_SILVER,
         ]);
+        $this->assertSame(2, UserAutoPoolTree::query()->where('user_id', $left->id)->where('tree_id', UserAutoPoolTree::TREE_NONE)->count());
+        $this->assertSame(0, UserAutoPoolTree::query()->where('user_id', $right->id)->count());
+
+        $this->assertSame(1, UserAutoPoolTree::placeNextQualified());
         $this->assertDatabaseHas('user_auto_pool_tree', [
             'user_id' => $sponsor->id,
             'tree_id' => $right->id,
             'position' => UserAutoPoolTree::POSITION_TWO,
             'pool_type' => UserAutoPoolTree::POOL_SILVER,
         ]);
+        $this->assertSame(2, UserAutoPoolTree::query()->where('user_id', $right->id)->where('tree_id', UserAutoPoolTree::TREE_NONE)->count());
     }
 }
