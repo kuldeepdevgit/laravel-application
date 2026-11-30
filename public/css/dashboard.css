@@ -1296,7 +1296,8 @@ a.dash-btn-quiet {
 
 .pool-tree {
     margin: 0 auto;
-    min-width: 44rem;
+    min-width: 100%;
+    width: max-content;
 }
 
 .pool-tree ul {

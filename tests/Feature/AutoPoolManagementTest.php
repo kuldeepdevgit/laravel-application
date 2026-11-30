@@ -141,6 +141,74 @@ class AutoPoolManagementTest extends TestCase
             ->assertSee('Diamond');
     }
 
+    public function test_the_super_admin_sees_the_auto_pool_tree_structure(): void
+    {
+        $admin = User::factory()->superAdmin()->create();
+        $root = User::factory()->create([
+            'name' => 'Tree Root',
+            'user_name' => 'GSI2100001',
+        ]);
+        $left = User::factory()->create([
+            'name' => 'Tree Left',
+            'user_name' => 'GSI2100002',
+        ]);
+
+        UserAutoPoolTree::factory()->create([
+            'user_id' => $root->id,
+            'tree_id' => $left->id,
+            'position' => UserAutoPoolTree::POSITION_ONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->positionTwo()->create([
+            'user_id' => $root->id,
+            'tree_id' => UserAutoPoolTree::TREE_NONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->create([
+            'user_id' => $left->id,
+            'tree_id' => UserAutoPoolTree::TREE_NONE,
+            'position' => UserAutoPoolTree::POSITION_ONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->positionTwo()->create([
+            'user_id' => $left->id,
+            'tree_id' => UserAutoPoolTree::TREE_NONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+
+        $page = $this->actingAs($admin)
+            ->get('/admin/auto-pool/tree')
+            ->assertOk()
+            ->assertSee('Tree Structure')
+            ->assertSee('Tree Structure — Silver')
+            ->assertSee('Tree Root')
+            ->assertSee('GSI2100001')
+            ->assertSee('Tree Left')
+            ->assertSee('GSI2100002')
+            ->assertSee('Available')
+            ->assertSee(route('admin.auto-pool.tree', ['pool' => 'silver']), false);
+
+        $silverUrl = preg_quote(route('admin.auto-pool.tree'), '/');
+        $this->assertMatchesRegularExpression(
+            '/<a class="dash-subitem\s+is-active\s+" href="'.$silverUrl.'"\s+aria-current="page"/',
+            $page->getContent(),
+        );
+
+        $this->actingAs($admin)
+            ->get('/admin/auto-pool/tree?pool=gold')
+            ->assertOk()
+            ->assertSee('No seats in this pool yet')
+            ->assertDontSee('Tree Root');
+
+        $this->actingAs($admin)
+            ->get('/admin/auto-pool/tree?pool=other')
+            ->assertNotFound();
+
+        $this->actingAs(User::factory()->create())
+            ->get('/admin/auto-pool/tree')
+            ->assertForbidden();
+    }
+
     public function test_auto_pool_management_shows_an_empty_state(): void
     {
         $admin = User::factory()->superAdmin()->create();

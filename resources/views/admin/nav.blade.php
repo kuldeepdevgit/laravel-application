@@ -58,10 +58,23 @@
             </a>
         </div>
     </details>
-    <a class="dash-item @if (request()->routeIs('admin.auto-pool.*')) is-active @endif" href="{{ route('admin.auto-pool.index') }}" @if (request()->routeIs('admin.auto-pool.*')) aria-current="page" @endif>
-        <i class="bi bi-diagram-3" aria-hidden="true"></i>
-        <span>Auto Pool Management</span>
-    </a>
+    <details class="dash-group" @if (request()->routeIs('admin.auto-pool.*')) open @endif>
+        <summary class="dash-item">
+            <i class="bi bi-diagram-3" aria-hidden="true"></i>
+            <span>Auto Pool Management</span>
+            <i class="bi bi-chevron-right dash-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="dash-sub">
+            <a class="dash-subitem @if (request()->routeIs('admin.auto-pool.index')) is-active @endif" href="{{ route('admin.auto-pool.index') }}" @if (request()->routeIs('admin.auto-pool.index')) aria-current="page" @endif>
+                <i class="bi bi-card-list" aria-hidden="true"></i>
+                <span>Seat List</span>
+            </a>
+            <a class="dash-subitem @if (request()->routeIs('admin.auto-pool.tree')) is-active @endif" href="{{ route('admin.auto-pool.tree') }}" @if (request()->routeIs('admin.auto-pool.tree')) aria-current="page" @endif>
+                <i class="bi bi-diagram-3" aria-hidden="true"></i>
+                <span>Tree Structure</span>
+            </a>
+        </div>
+    </details>
     <a class="dash-item @if (request()->routeIs('admin.companies.*')) is-active @endif" href="{{ route('admin.companies.index') }}" @if (request()->routeIs('admin.companies.*')) aria-current="page" @endif>
         <i class="bi bi-building" aria-hidden="true"></i>
         <span>Company</span>

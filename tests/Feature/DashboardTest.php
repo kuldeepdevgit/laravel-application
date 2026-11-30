@@ -928,6 +928,66 @@ class DashboardTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_the_auto_pool_tree_follows_every_filled_seat(): void
+    {
+        $member = User::factory()->create([
+            'name' => 'Pool Member',
+            'user_name' => 'GSI3100001',
+        ]);
+        $left = User::factory()->create([
+            'name' => 'Left Seat',
+            'user_name' => 'GSI3100002',
+        ]);
+        $deeper = User::factory()->create([
+            'name' => 'Deep Seat',
+            'user_name' => 'GSI3100003',
+        ]);
+
+        UserAutoPoolTree::factory()->create([
+            'user_id' => $member->id,
+            'tree_id' => $left->id,
+            'position' => UserAutoPoolTree::POSITION_ONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->positionTwo()->create([
+            'user_id' => $member->id,
+            'tree_id' => UserAutoPoolTree::TREE_NONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->create([
+            'user_id' => $left->id,
+            'tree_id' => $deeper->id,
+            'position' => UserAutoPoolTree::POSITION_ONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->positionTwo()->create([
+            'user_id' => $left->id,
+            'tree_id' => UserAutoPoolTree::TREE_NONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->create([
+            'user_id' => $deeper->id,
+            'tree_id' => UserAutoPoolTree::TREE_NONE,
+            'position' => UserAutoPoolTree::POSITION_ONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->positionTwo()->create([
+            'user_id' => $deeper->id,
+            'tree_id' => UserAutoPoolTree::TREE_NONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+
+        $this->actingAs($member)
+            ->get('/user/autopool?pool=silver')
+            ->assertOk()
+            ->assertSee('Pool Member')
+            ->assertSee('Left Seat')
+            ->assertSee('GSI3100002')
+            ->assertSee('Deep Seat')
+            ->assertSee('GSI3100003')
+            ->assertSee('Available');
+    }
+
     public function test_autopool_requires_a_member(): void
     {
         $this->get('/user/autopool?pool=diamond')->assertRedirect('/login');

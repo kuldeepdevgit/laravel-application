@@ -286,10 +286,10 @@ class UserAutoPoolTree extends Model
     }
 
     /**
-     * Three levels of this member's 2x matrix.
-     * The member is the top seat when they hold one. Each seat has a left place and a right place.
+     * This member's pool tree from user_auto_pool_tree.
+     * Each stored seat is a branch. tree_id 0 is an open seat. A filled seat continues to that member's seats.
      *
-     * @return array{user: User|null, children: list<array{user: User|null, children: list<array{user: User|null, children: array<int, mixed>}>}>}
+     * @return array{user: User|null, available: bool, children: list<array<string, mixed>>}
      */
     public static function matrixUnder(User $member, string|int $pool): array
     {
@@ -298,76 +298,120 @@ class UserAutoPoolTree extends Model
         if ($poolId === null) {
             return [
                 'user' => null,
-                'children' => [
-                    static::emptyMatrix(1),
-                    static::emptyMatrix(1),
-                ],
+                'available' => false,
+                'children' => [],
             ];
         }
 
-        $hasSeat = static::query()
-            ->where('user_id', $member->getKey())
-            ->where('pool_type', $poolId)
-            ->exists();
-        $direct = static::seatsUnder((int) $member->getKey(), $poolId);
-        $childIds = collect($direct)
-            ->map(fn (?self $seat): int => $seat instanceof self ? (int) $seat->tree_id : self::TREE_NONE)
-            ->filter(fn (int $id): bool => $id !== self::TREE_NONE && $id !== (int) $member->getKey())
-            ->unique()
-            ->values();
-        $grandchildren = $childIds->isEmpty()
-            ? collect()
-            : static::query()
-                ->with('tree')
-                ->where('pool_type', $poolId)
-                ->whereIn('user_id', $childIds->all())
-                ->orderBy('id')
-                ->get()
-                ->groupBy(fn (self $seat): int => (int) $seat->user_id);
+        $rows = static::seatsByOwner($poolId);
 
-        return [
-            'user' => $hasSeat ? $member : null,
-            'children' => [
-                static::matrixBranch($direct[self::POSITION_ONE] ?? null, $member, $grandchildren),
-                static::matrixBranch($direct[self::POSITION_TWO] ?? null, $member, $grandchildren),
-            ],
-        ];
-    }
-
-    /**
-     * @param  Collection<int, Collection<int, self>>  $grandchildren
-     * @return array{user: User|null, children: list<array{user: User|null, children: array<int, mixed>}>}
-     */
-    private static function matrixBranch(?self $seat, User $member, Collection $grandchildren): array
-    {
-        $child = static::occupant($seat);
-
-        if (! $child instanceof User || $child->is($member)) {
-            return static::emptyMatrix(1);
+        if (! $rows->has((int) $member->getKey())) {
+            return [
+                'user' => null,
+                'available' => false,
+                'children' => [],
+            ];
         }
 
-        $kids = $grandchildren
-            ->get((int) $child->getKey(), collect())
-            ->unique('position')
-            ->keyBy('position');
-
-        return [
-            'user' => $child,
-            'children' => [
-                static::matrixLeaf($kids->get(self::POSITION_ONE)),
-                static::matrixLeaf($kids->get(self::POSITION_TWO)),
-            ],
-        ];
+        return static::matrixNode($member, $rows, []);
     }
 
     /**
-     * @return array{user: User|null, children: array<int, mixed>}
+     * Every root tree in one pool. A root owns seats and is not sitting in another member's seat.
+     *
+     * @return list<array{user: User|null, available: bool, children: list<array<string, mixed>>}>
      */
-    private static function matrixLeaf(?self $seat): array
+    public static function matricesForPool(string|int $pool): array
     {
+        $poolId = self::normalizePool($pool);
+
+        if ($poolId === null) {
+            return [];
+        }
+
+        $rows = static::seatsByOwner($poolId);
+
+        if ($rows->isEmpty()) {
+            return [];
+        }
+
+        $occupied = $rows->flatten(1)
+            ->map(fn (self $seat): int => (int) $seat->tree_id)
+            ->filter(fn (int $id): bool => $id !== self::TREE_NONE)
+            ->flip();
+        $roots = $rows
+            ->map(fn (Collection $seats, int|string $userId): array => [
+                'user_id' => (int) $userId,
+                'first_id' => (int) $seats->min('id'),
+            ])
+            ->reject(fn (array $root): bool => $occupied->has($root['user_id']))
+            ->sortBy('first_id')
+            ->pluck('user_id');
+        $users = User::query()->whereIn('id', $roots->all())->get()->keyBy('id');
+        $trees = [];
+
+        foreach ($roots as $rootId) {
+            $user = $users->get($rootId);
+
+            if ($user instanceof User) {
+                $trees[] = static::matrixNode($user, $rows, []);
+            }
+        }
+
+        return $trees;
+    }
+
+    /**
+     * @return Collection<int, Collection<int, self>>
+     */
+    private static function seatsByOwner(int $poolId): Collection
+    {
+        return static::query()
+            ->with('tree')
+            ->where('pool_type', $poolId)
+            ->orderBy('position')
+            ->orderBy('id')
+            ->get()
+            ->groupBy(fn (self $seat): int => (int) $seat->user_id);
+    }
+
+    /**
+     * @param  Collection<int, Collection<int, self>>  $rows
+     * @param  array<int, true>  $seen
+     * @return array{user: User|null, available: bool, children: list<array<string, mixed>>}
+     */
+    private static function matrixNode(User $member, Collection $rows, array $seen): array
+    {
+        $ownerId = (int) $member->getKey();
+
+        if (isset($seen[$ownerId]) || ! $rows->has($ownerId)) {
+            return [
+                'user' => $member,
+                'available' => false,
+                'children' => [],
+            ];
+        }
+
+        $seen[$ownerId] = true;
+        $seats = $rows->get($ownerId, collect())->unique('position')->keyBy('position');
+        $children = [];
+
+        foreach ([self::POSITION_ONE, self::POSITION_TWO] as $position) {
+            $seat = $seats->get($position);
+            $occupant = $seat instanceof self ? static::occupant($seat) : null;
+            $children[] = $occupant instanceof User
+                ? static::matrixNode($occupant, $rows, $seen)
+                : [
+                    'user' => null,
+                    'available' => true,
+                    'children' => [],
+                ];
+        }
+
         return [
-            'user' => static::occupant($seat),
-            'children' => [],
+            'user' => $member,
+            'available' => false,
+            'children' => $children,
         ];
     }
 
@@ -380,54 +424,5 @@ class UserAutoPoolTree extends Model
         $user = $seat->tree;
 
         return $user instanceof User ? $user : null;
-    }
-
-    /**
-     * @return array{user: null, children: list<array<string, mixed>>|array<int, mixed>}
-     */
-    private static function emptyMatrix(int $depth): array
-    {
-        $children = [];
-
-        if ($depth > 0) {
-            $children = [
-                static::emptyMatrix($depth - 1),
-                static::emptyMatrix($depth - 1),
-            ];
-        }
-
-        return [
-            'user' => null,
-            'children' => $children,
-        ];
-    }
-
-    /**
-     * First seat in each of the two places under a parent.
-     *
-     * @return array<int, self|null>
-     */
-    private static function seatsUnder(int $parentId, int $pool): array
-    {
-        if ($parentId === self::TREE_NONE) {
-            return [
-                self::POSITION_ONE => null,
-                self::POSITION_TWO => null,
-            ];
-        }
-
-        $rows = static::query()
-            ->with('tree')
-            ->where('pool_type', $pool)
-            ->where('user_id', $parentId)
-            ->orderBy('id')
-            ->get()
-            ->unique('position')
-            ->keyBy('position');
-
-        return [
-            self::POSITION_ONE => $rows->get(self::POSITION_ONE),
-            self::POSITION_TWO => $rows->get(self::POSITION_TWO),
-        ];
     }
 }

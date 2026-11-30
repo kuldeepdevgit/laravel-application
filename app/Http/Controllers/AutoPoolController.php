@@ -97,4 +97,28 @@ class AutoPoolController extends Controller
             'total' => UserAutoPoolTree::query()->count(),
         ]);
     }
+
+    public function tree(Request $request): View
+    {
+        $slug = $request->string('pool')->toString();
+
+        if ($slug === '') {
+            $slug = 'silver';
+        }
+
+        $pool = UserAutoPoolTree::normalizePool($slug);
+        abort_unless($pool !== null, 404);
+
+        $label = match ($pool) {
+            UserAutoPoolTree::POOL_GOLD => 'Gold',
+            UserAutoPoolTree::POOL_DIAMOND => 'Diamond',
+            default => 'Silver',
+        };
+
+        return view('admin.auto-pool.tree', [
+            'pool' => $slug,
+            'label' => $label,
+            'matrices' => UserAutoPoolTree::matricesForPool($pool),
+        ]);
+    }
 }

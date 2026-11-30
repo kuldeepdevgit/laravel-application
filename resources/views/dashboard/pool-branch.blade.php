@@ -1,11 +1,15 @@
 <li>
+    @php
+        $seatUser = $node['user'] instanceof \App\Models\User ? $node['user'] : null;
+        $seatOpen = (bool) ($node['available'] ?? false);
+    @endphp
     <div class="pool-seat">
         <div class="pool-mark" aria-hidden="true"><i class="bi bi-person-fill"></i></div>
-        <div @class(['pool-node', 'is-filled' => $node['user'] instanceof \App\Models\User, 'is-empty' => ! ($node['user'] instanceof \App\Models\User)])>
+        <div @class(['pool-node', 'is-filled' => $seatUser instanceof \App\Models\User, 'is-empty' => ! ($seatUser instanceof \App\Models\User)])>
             <span>Name</span>
-            <strong>{{ $node['user'] instanceof \App\Models\User ? $node['user']->name : '—' }}</strong>
+            <strong>{{ $seatUser instanceof \App\Models\User ? $seatUser->name : ($seatOpen ? 'Available' : '—') }}</strong>
             <span>ID</span>
-            <strong>{{ $node['user'] instanceof \App\Models\User && filled($node['user']->user_name) ? $node['user']->user_name : '—' }}</strong>
+            <strong>{{ $seatUser instanceof \App\Models\User && filled($seatUser->user_name) ? $seatUser->user_name : '—' }}</strong>
         </div>
     </div>
     @if ($node['children'] !== [])

@@ -69,6 +69,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::get('/incomes/franchise', [IncomeController::class, 'franchise'])->name('incomes.franchise');
         Route::get('/auto-pool', [AutoPoolController::class, 'index'])->name('auto-pool.index');
+        Route::get('/auto-pool/tree', [AutoPoolController::class, 'tree'])->name('auto-pool.tree');
         Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
         Route::get('/companies/create', [CompanyController::class, 'create'])->name('companies.create');
         Route::post('/companies', [CompanyController::class, 'store'])->name('companies.store');
