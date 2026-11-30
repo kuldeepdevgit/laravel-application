@@ -102,7 +102,7 @@ class UserAutoPoolTree extends Model
             $pending = UserPackageQualification::query()
                 ->with(['user', 'package'])
                 ->where('is_qualified', true)
-                ->whereNull('auto_pool_tree_id')
+                ->where('status', UserPackageQualification::STATUS_WAITING)
                 ->whereNotNull('package_id')
                 ->orderByRaw('case when qualified_at is null then 1 else 0 end')
                 ->orderBy('qualified_at')
@@ -117,6 +117,34 @@ class UserAutoPoolTree extends Model
             }
 
             return $entered;
+        });
+    }
+
+    /**
+     * Seat the earliest qualified member who has not entered a pool yet.
+     * One cron run inserts one seat.
+     */
+    public static function placeNextQualified(): int
+    {
+        return DB::transaction(function (): int {
+            $pending = UserPackageQualification::query()
+                ->with(['user', 'package'])
+                ->where('is_qualified', true)
+                ->where('status', UserPackageQualification::STATUS_WAITING)
+                ->whereNotNull('package_id')
+                ->orderByRaw('case when qualified_at is null then 1 else 0 end')
+                ->orderBy('qualified_at')
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($pending as $qualification) {
+                if (static::enterQualification($qualification)) {
+                    return 1;
+                }
+            }
+
+            return 0;
         });
     }
 
@@ -156,6 +184,7 @@ class UserAutoPoolTree extends Model
 
         $qualification->update([
             'auto_pool_tree_id' => $seat->getKey(),
+            'status' => UserPackageQualification::STATUS_ENTERED,
         ]);
 
         return true;

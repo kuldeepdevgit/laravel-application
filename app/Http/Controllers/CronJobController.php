@@ -12,9 +12,9 @@ class CronJobController extends Controller
      */
     public function autopool(): Response
     {
-        $entered = UserAutoPoolTree::placeQualified();
+        $entered = UserAutoPoolTree::placeNextQualified();
 
-        return response('Entered '.$entered.' qualified members into the auto pool.', 200, [
+        return response('Entered '.$entered.' qualified member into the auto pool.', 200, [
             'Content-Type' => 'text/plain; charset=UTF-8',
         ]);
     }

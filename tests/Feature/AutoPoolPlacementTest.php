@@ -18,7 +18,9 @@ class AutoPoolPlacementTest extends TestCase
     public function test_qualified_members_enter_the_sponsor_side_in_qualification_order(): void
     {
         $this->assertTrue(Schema::hasColumn('users_package_qualification', 'auto_pool_tree_id'));
+        $this->assertTrue(Schema::hasColumn('users_package_qualification', 'status'));
         $this->assertTrue(Schema::hasIndex('users_package_qualification', ['auto_pool_tree_id']));
+        $this->assertTrue(Schema::hasIndex('users_package_qualification', ['status']));
         $this->assertTrue(Schema::hasForeignKey('users_package_qualification', ['auto_pool_tree_id']));
 
         $silver = Package::query()->where('package_name', 'SILVER PACKAGE')->firstOrFail();
@@ -135,7 +137,10 @@ class AutoPoolPlacementTest extends TestCase
         $this->assertSame($left->id, $diamondSeat->user_id);
 
         $this->assertSame(0, UserAutoPoolTree::query()->where('user_id', $waiting->id)->count());
-        $this->assertNull($waiting->packageQualifications()->first()?->auto_pool_tree_id);
+        $waitingRow = $waiting->packageQualifications()->first();
+        $this->assertNull($waitingRow?->auto_pool_tree_id);
+        $this->assertSame(UserPackageQualification::STATUS_WAITING, $waitingRow?->status);
+        $this->assertSame(UserPackageQualification::STATUS_ENTERED, $sponsorRow->status);
         $this->assertSame(0, UserAutoPoolTree::placeQualified());
         $this->assertSame(6, UserAutoPoolTree::query()->count());
     }
@@ -218,21 +223,38 @@ class AutoPoolPlacementTest extends TestCase
             ->get('/admin/packages/qualifications')
             ->assertOk()
             ->assertSee('Auto pool')
-            ->assertSee('Entered')
             ->assertSee('GSI8200001')
             ->assertSee('Silver');
+
+        $this->assertDatabaseHas('users_package_qualification', [
+            'user_id' => $member->id,
+            'status' => UserPackageQualification::STATUS_ENTERED,
+        ]);
     }
 
     public function test_the_autopool_cron_url_seats_qualified_members(): void
     {
-        $member = User::factory()->create([
+        $earlier = User::factory()->create([
+            'name' => 'Earlier Member',
             'user_name' => 'GSI8300001',
             'sponsor_name' => null,
+        ]);
+        $later = User::factory()->create([
+            'name' => 'Later Member',
+            'user_name' => 'GSI8300002',
+            'sponsor_name' => 'GSI8300001',
+            'position' => 'right',
         ]);
         $silver = Package::query()->where('package_name', 'SILVER PACKAGE')->firstOrFail();
 
         UserPackageQualification::factory()->create([
-            'user_id' => $member->id,
+            'user_id' => $later->id,
+            'package_id' => $silver->id,
+            'is_qualified' => true,
+            'qualified_at' => '2026-11-26 10:00:00',
+        ]);
+        UserPackageQualification::factory()->create([
+            'user_id' => $earlier->id,
             'package_id' => $silver->id,
             'is_qualified' => true,
             'qualified_at' => '2026-11-25 10:00:00',
@@ -240,12 +262,34 @@ class AutoPoolPlacementTest extends TestCase
 
         $this->get('/cron-job-service/autopool')
             ->assertOk()
-            ->assertSee('Entered 1 qualified members into the auto pool.');
+            ->assertSee('Entered 1 qualified member into the auto pool.');
 
         $this->assertDatabaseHas('user_auto_pool_tree', [
-            'user_id' => $member->id,
+            'user_id' => $earlier->id,
             'pool_type' => UserAutoPoolTree::POOL_SILVER,
             'tree_id' => UserAutoPoolTree::TREE_NONE,
         ]);
+        $this->assertDatabaseHas('users_package_qualification', [
+            'user_id' => $earlier->id,
+            'status' => UserPackageQualification::STATUS_ENTERED,
+        ]);
+        $this->assertDatabaseHas('users_package_qualification', [
+            'user_id' => $later->id,
+            'auto_pool_tree_id' => null,
+            'status' => UserPackageQualification::STATUS_WAITING,
+        ]);
+        $this->assertSame(1, UserAutoPoolTree::query()->count());
+
+        $this->get('/cron-job-service/autopool')
+            ->assertOk()
+            ->assertSee('Entered 1 qualified member into the auto pool.');
+
+        $this->assertDatabaseHas('user_auto_pool_tree', [
+            'user_id' => $later->id,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+            'tree_id' => $earlier->id,
+            'position' => UserAutoPoolTree::POSITION_TWO,
+        ]);
+        $this->assertSame(2, UserAutoPoolTree::query()->count());
     }
 }

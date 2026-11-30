@@ -64,11 +64,11 @@
                                             <span class="member-pill {{ $qualification->is_qualified ? 'is-active' : 'is-inactive' }}">{{ $qualification->is_qualified ? 'Qualified' : 'Not qualified' }}</span>
                                         </td>
                                         <td>
-                                            @if ($qualification->autoPoolTree instanceof \App\Models\UserAutoPoolTree)
-                                                <span class="member-pill is-active">Entered</span>
-                                                <div class="text-secondary">{{ $qualification->user?->user_name ?: '—' }} · {{ $qualification->autoPoolTree->poolLabel() }}</div>
+                                            @if ((int) $qualification->status === \App\Models\UserPackageQualification::STATUS_ENTERED)
+                                                <span class="member-pill is-active">1</span>
+                                                <div class="text-secondary">{{ $qualification->user?->user_name ?: '—' }}{{ $qualification->autoPoolTree ? ' · '.$qualification->autoPoolTree->poolLabel() : '' }}</div>
                                             @else
-                                                —
+                                                0
                                             @endif
                                         </td>
                                     </tr>

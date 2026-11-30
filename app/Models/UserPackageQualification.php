@@ -13,6 +13,10 @@ class UserPackageQualification extends Model
     /** @use HasFactory<UserPackageQualificationFactory> */
     use HasFactory;
 
+    public const STATUS_WAITING = 0;
+
+    public const STATUS_ENTERED = 1;
+
     protected $table = 'users_package_qualification';
 
     protected $fillable = [
@@ -23,6 +27,7 @@ class UserPackageQualification extends Model
         'is_qualified',
         'qualified_at',
         'auto_pool_tree_id',
+        'status',
     ];
 
     /**
@@ -37,6 +42,7 @@ class UserPackageQualification extends Model
             'is_qualified' => 'boolean',
             'qualified_at' => 'datetime',
             'auto_pool_tree_id' => 'integer',
+            'status' => 'integer',
         ];
     }
 

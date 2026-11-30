@@ -23,6 +23,8 @@ class UserPackageQualificationFactory extends Factory
             'direct_bv' => 0,
             'is_qualified' => false,
             'qualified_at' => null,
+            'auto_pool_tree_id' => null,
+            'status' => UserPackageQualification::STATUS_WAITING,
         ];
     }
 }
