@@ -7,7 +7,6 @@ use App\Models\Package;
 use App\Models\User;
 use App\Models\UserAutoPoolTree;
 use App\Models\UserPackageQualification;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -224,13 +223,29 @@ class AutoPoolPlacementTest extends TestCase
             ->assertSee('Silver');
     }
 
-    public function test_auto_pool_placement_runs_every_minute(): void
+    public function test_the_autopool_cron_url_seats_qualified_members(): void
     {
-        $event = collect(app(Schedule::class)->events())
-            ->first(fn (object $event): bool => str_contains((string) $event->command, 'auto-pool:place'));
+        $member = User::factory()->create([
+            'user_name' => 'GSI8300001',
+            'sponsor_name' => null,
+        ]);
+        $silver = Package::query()->where('package_name', 'SILVER PACKAGE')->firstOrFail();
 
-        $this->assertNotNull($event);
-        $this->assertSame('* * * * *', $event->expression);
-        $this->assertTrue($event->withoutOverlapping);
+        UserPackageQualification::factory()->create([
+            'user_id' => $member->id,
+            'package_id' => $silver->id,
+            'is_qualified' => true,
+            'qualified_at' => '2026-11-25 10:00:00',
+        ]);
+
+        $this->get('/cron-job-service/autopool')
+            ->assertOk()
+            ->assertSee('Entered 1 qualified members into the auto pool.');
+
+        $this->assertDatabaseHas('user_auto_pool_tree', [
+            'user_id' => $member->id,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+            'tree_id' => UserAutoPoolTree::TREE_NONE,
+        ]);
     }
 }
