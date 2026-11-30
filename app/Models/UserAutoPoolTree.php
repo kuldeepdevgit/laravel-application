@@ -318,10 +318,11 @@ class UserAutoPoolTree extends Model
 
     /**
      * Every root tree in one pool. A root owns seats and is not sitting in another member's seat.
+     * $levels is the number of rows shown, including the top member.
      *
      * @return list<array{user: User|null, available: bool, children: list<array<string, mixed>>}>
      */
-    public static function matricesForPool(string|int $pool): array
+    public static function matricesForPool(string|int $pool, int $levels = 2): array
     {
         $poolId = self::normalizePool($pool);
 
@@ -354,7 +355,7 @@ class UserAutoPoolTree extends Model
             $user = $users->get($rootId);
 
             if ($user instanceof User) {
-                $trees[] = static::matrixNode($user, $rows, []);
+                $trees[] = static::matrixNode($user, $rows, [], $levels);
             }
         }
 
@@ -380,11 +381,11 @@ class UserAutoPoolTree extends Model
      * @param  array<int, true>  $seen
      * @return array{user: User|null, available: bool, children: list<array<string, mixed>>}
      */
-    private static function matrixNode(User $member, Collection $rows, array $seen): array
+    private static function matrixNode(User $member, Collection $rows, array $seen, ?int $levels = null): array
     {
         $ownerId = (int) $member->getKey();
 
-        if (isset($seen[$ownerId]) || ! $rows->has($ownerId)) {
+        if (isset($seen[$ownerId]) || ! $rows->has($ownerId) || ($levels !== null && $levels <= 1)) {
             return [
                 'user' => $member,
                 'available' => false,
@@ -395,12 +396,13 @@ class UserAutoPoolTree extends Model
         $seen[$ownerId] = true;
         $seats = $rows->get($ownerId, collect())->unique('position')->keyBy('position');
         $children = [];
+        $childLevels = $levels === null ? null : $levels - 1;
 
         foreach ([self::POSITION_ONE, self::POSITION_TWO] as $position) {
             $seat = $seats->get($position);
             $occupant = $seat instanceof self ? static::occupant($seat) : null;
             $children[] = $occupant instanceof User
-                ? static::matrixNode($occupant, $rows, $seen)
+                ? static::matrixNode($occupant, $rows, $seen, $childLevels)
                 : [
                     'user' => null,
                     'available' => true,

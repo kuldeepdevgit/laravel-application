@@ -118,7 +118,7 @@ class AutoPoolController extends Controller
         return view('admin.auto-pool.tree', [
             'pool' => $slug,
             'label' => $label,
-            'matrices' => UserAutoPoolTree::matricesForPool($pool),
+            'matrices' => UserAutoPoolTree::matricesForPool($pool, 2),
         ]);
     }
 }
