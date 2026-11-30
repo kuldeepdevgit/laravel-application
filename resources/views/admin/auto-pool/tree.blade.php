@@ -23,7 +23,7 @@
         @else
             <section class="panel">
                 <h2>Tree Structure — {{ $label }}</h2>
-                <p class="text-secondary">Each tree shows the top member and the two seats directly under them.</p>
+                <p class="text-secondary">Each tree shows the top member, the two seats under them, and the seats under those members.</p>
 
                 @foreach ($matrices as $matrix)
                     <div class="pool-board">

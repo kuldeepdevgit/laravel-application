@@ -156,6 +156,10 @@ class AutoPoolManagementTest extends TestCase
             'name' => 'Tree Deep',
             'user_name' => 'GSI2100003',
         ]);
+        $lower = User::factory()->create([
+            'name' => 'Tree Lower',
+            'user_name' => 'GSI2100004',
+        ]);
 
         UserAutoPoolTree::factory()->create([
             'user_id' => $root->id,
@@ -179,6 +183,17 @@ class AutoPoolManagementTest extends TestCase
             'tree_id' => UserAutoPoolTree::TREE_NONE,
             'pool_type' => UserAutoPoolTree::POOL_SILVER,
         ]);
+        UserAutoPoolTree::factory()->create([
+            'user_id' => $deep->id,
+            'tree_id' => $lower->id,
+            'position' => UserAutoPoolTree::POSITION_ONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->positionTwo()->create([
+            'user_id' => $deep->id,
+            'tree_id' => UserAutoPoolTree::TREE_NONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
 
         $page = $this->actingAs($admin)
             ->get('/admin/auto-pool/tree')
@@ -190,8 +205,10 @@ class AutoPoolManagementTest extends TestCase
             ->assertSee('Tree Left')
             ->assertSee('GSI2100002')
             ->assertSee('Available')
-            ->assertDontSee('Tree Deep')
-            ->assertDontSee('GSI2100003')
+            ->assertSee('Tree Deep')
+            ->assertSee('GSI2100003')
+            ->assertDontSee('Tree Lower')
+            ->assertDontSee('GSI2100004')
             ->assertSee(route('admin.auto-pool.tree', ['pool' => 'silver']), false);
 
         $silverUrl = preg_quote(route('admin.auto-pool.tree'), '/');

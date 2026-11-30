@@ -322,7 +322,7 @@ class UserAutoPoolTree extends Model
      *
      * @return list<array{user: User|null, available: bool, children: list<array<string, mixed>>}>
      */
-    public static function matricesForPool(string|int $pool, int $levels = 2): array
+    public static function matricesForPool(string|int $pool, int $levels = 3): array
     {
         $poolId = self::normalizePool($pool);
 
