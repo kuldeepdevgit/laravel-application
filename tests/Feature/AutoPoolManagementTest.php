@@ -209,7 +209,27 @@ class AutoPoolManagementTest extends TestCase
             ->assertSee('GSI2100003')
             ->assertDontSee('Tree Lower')
             ->assertDontSee('GSI2100004')
-            ->assertSee(route('admin.auto-pool.tree', ['pool' => 'silver']), false);
+            ->assertSee('user_id='.$root->id, false)
+            ->assertSee('user_id='.$left->id, false);
+
+        $this->actingAs($admin)
+            ->get('/admin/auto-pool/tree?pool=silver&user_id='.$left->id)
+            ->assertOk()
+            ->assertSee('Tree Structure — Silver — Tree Left')
+            ->assertSee('Tree Left')
+            ->assertSee('Tree Deep')
+            ->assertSee('Tree Lower')
+            ->assertSee('GSI2100004')
+            ->assertDontSee('Tree Root');
+
+        $this->actingAs($admin)
+            ->get('/admin/auto-pool/tree?user_id=')
+            ->assertOk()
+            ->assertDontSee('Tree Lower');
+
+        $this->actingAs($admin)
+            ->get('/admin/auto-pool/tree?user_id=999999')
+            ->assertNotFound();
 
         $silverUrl = preg_quote(route('admin.auto-pool.tree'), '/');
         $this->assertMatchesRegularExpression(

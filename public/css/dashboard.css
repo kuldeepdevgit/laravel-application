@@ -1269,6 +1269,19 @@ a.dash-btn-quiet {
     position: relative;
 }
 
+a.pool-seat-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+a.pool-seat-link:hover {
+    color: inherit;
+}
+
+a.pool-seat-name:hover {
+    text-decoration: underline;
+}
+
 .pool-mark {
     align-items: center;
     background: #fff;
@@ -1357,6 +1370,21 @@ a.dash-btn-quiet {
 .pool-tree > li::before,
 .pool-tree > li::after {
     display: none;
+}
+
+.pool-board.is-wide .pool-tree,
+.pool-board.is-wide .pool-tree ul,
+.pool-board.is-wide .pool-tree > li {
+    width: 100%;
+}
+
+.pool-board.is-wide .pool-tree li {
+    align-items: stretch;
+    flex: 1 1 0;
+}
+
+.pool-board.is-wide .pool-seat {
+    align-self: center;
 }
 
 .pool-tree ul li > .pool-seat::before {

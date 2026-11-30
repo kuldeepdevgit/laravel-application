@@ -114,11 +114,22 @@ class AutoPoolController extends Controller
             UserAutoPoolTree::POOL_DIAMOND => 'Diamond',
             default => 'Silver',
         };
+        $focus = null;
+
+        if ($request->filled('user_id')) {
+            $focus = User::query()->find($request->integer('user_id'));
+            abort_unless($focus instanceof User, 404);
+            $matrix = UserAutoPoolTree::matrixUnder($focus, $pool);
+            $matrices = $matrix['user'] instanceof User ? [$matrix] : [];
+        } else {
+            $matrices = UserAutoPoolTree::matricesForPool($pool, 3);
+        }
 
         return view('admin.auto-pool.tree', [
             'pool' => $slug,
             'label' => $label,
-            'matrices' => UserAutoPoolTree::matricesForPool($pool, 3),
+            'focus' => $focus,
+            'matrices' => $matrices,
         ]);
     }
 }
