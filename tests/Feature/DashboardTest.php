@@ -69,7 +69,7 @@ class DashboardTest extends TestCase
             ->assertSee('3x Matrix Level Income')
             ->assertSeeInOrder(['Franchise Income History', '3x Matrix Level Income', 'Wallet'])
             ->assertSee('2x Matrix Income')
-            ->assertSeeInOrder(['Silver', 'Gold', 'Diamond'])
+            ->assertSeeInOrder(['Silver', 'Gold', 'Diamond', 'Auto Pool Wallet'])
             ->assertDontSee('Self ROI Income')
             ->assertDontSee('Level Income History')
             ->assertDontSee('Level ROI Income History')
@@ -277,7 +277,7 @@ class DashboardTest extends TestCase
             ->assertSee('3x Matrix Level Income')
             ->assertSeeInOrder(['Franchise Income History', '3x Matrix Level Income', 'Wallet'])
             ->assertSee('2x Matrix Income')
-            ->assertSeeInOrder(['Silver', 'Gold', 'Diamond'])
+            ->assertSeeInOrder(['Silver', 'Gold', 'Diamond', 'Auto Pool Wallet'])
             ->assertSee('Salary Income')
             ->assertDontSee('Self ROI Income');
 
@@ -991,5 +991,36 @@ class DashboardTest extends TestCase
     public function test_autopool_requires_a_member(): void
     {
         $this->get('/user/autopool?pool=diamond')->assertRedirect('/login');
+    }
+
+    public function test_the_member_sees_auto_pool_wallet_income_by_pool(): void
+    {
+        $member = User::factory()->create([
+            'name' => 'Wallet Member',
+            'user_name' => 'GSI3200001',
+        ]);
+
+        $this->get('/user/autopool/wallet')->assertRedirect('/login');
+
+        $page = $this->actingAs($member)
+            ->get('/user/autopool/wallet')
+            ->assertOk()
+            ->assertSee('<h1>Auto Pool Wallet</h1>', false)
+            ->assertSee('<h2>Auto Pool Wallet</h2>', false)
+            ->assertSee('Pool name')
+            ->assertSee('Income')
+            ->assertSeeInOrder(['Silver', 'Gold', 'Diamond', 'Total income'])
+            ->assertSee('₹0.00');
+
+        $walletUrl = preg_quote(route('user.autopool.wallet'), '/');
+        $silverUrl = preg_quote(route('user.autopool', ['pool' => 'silver']), '/');
+        $this->assertMatchesRegularExpression(
+            '/<a class="dash-subitem\s+is-active\s+" href="'.$walletUrl.'"\s+aria-current="page"/',
+            $page->getContent(),
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/<a class="dash-subitem\s+is-active[^"]*" href="'.$silverUrl.'"/',
+            $page->getContent(),
+        );
     }
 }

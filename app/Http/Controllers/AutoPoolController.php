@@ -52,6 +52,25 @@ class AutoPoolController extends Controller
         ]);
     }
 
+    public function wallet(Request $request): View
+    {
+        $user = Impersonation::account($request);
+        abort_unless($user instanceof User, 403);
+
+        $rows = [
+            ['name' => 'Silver', 'income' => 0.0],
+            ['name' => 'Gold', 'income' => 0.0],
+            ['name' => 'Diamond', 'income' => 0.0],
+        ];
+
+        return view('dashboard.autopool-wallet', [
+            'heading' => 'Auto Pool Wallet',
+            'user' => $user,
+            'rows' => $rows,
+            'total' => round(array_sum(array_column($rows, 'income')), 2),
+        ]);
+    }
+
     public function index(Request $request): View
     {
         $search = trim($request->string('q')->toString());

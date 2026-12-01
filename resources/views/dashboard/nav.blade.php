@@ -48,6 +48,7 @@
                 ['label' => 'Silver', 'pool' => 'silver', 'icon' => 'bi-circle'],
                 ['label' => 'Gold', 'pool' => 'gold', 'icon' => 'bi-circle-fill'],
                 ['label' => 'Diamond', 'pool' => 'diamond', 'icon' => 'bi-gem'],
+                ['label' => 'Auto Pool Wallet', 'route' => 'user.autopool.wallet', 'icon' => 'bi-wallet2'],
             ],
         ],
         [
@@ -87,8 +88,10 @@
         @php
             $sections = array_values(array_filter(array_column($group['items'], 'section')));
             $pools = array_values(array_filter(array_column($group['items'], 'pool')));
+            $namedRoutes = array_values(array_filter(array_column($group['items'], 'route')));
             $groupOpen = ($section !== null && in_array($section, $sections, true))
-                || ($pools !== [] && request()->routeIs('user.autopool'));
+                || ($pools !== [] && request()->routeIs('user.autopool'))
+                || ($namedRoutes !== [] && request()->routeIs(...$namedRoutes));
         @endphp
         <details class="dash-group" @if ($groupOpen) open @endif>
             <summary class="dash-item">
@@ -99,12 +102,16 @@
             <div class="dash-sub">
                 @foreach ($group['items'] as $item)
                     @php
-                        $itemActive = isset($item['pool'])
-                            ? request()->routeIs('user.autopool') && request()->query('pool', 'silver') === $item['pool']
-                            : $section === ($item['section'] ?? null);
-                        $itemHref = isset($item['pool'])
-                            ? route('user.autopool', ['pool' => $item['pool']])
-                            : route('dashboard.section', $item['section']);
+                        $itemActive = isset($item['route'])
+                            ? request()->routeIs($item['route'])
+                            : (isset($item['pool'])
+                                ? request()->routeIs('user.autopool') && request()->query('pool', 'silver') === $item['pool']
+                                : $section === ($item['section'] ?? null));
+                        $itemHref = isset($item['route'])
+                            ? route($item['route'])
+                            : (isset($item['pool'])
+                                ? route('user.autopool', ['pool' => $item['pool']])
+                                : route('dashboard.section', $item['section']));
                     @endphp
                     <a class="dash-subitem @if ($itemActive) is-active @endif" href="{{ $itemHref }}" @if ($itemActive) aria-current="page" @endif>
                         <i class="bi {{ $item['icon'] }}" aria-hidden="true"></i>
