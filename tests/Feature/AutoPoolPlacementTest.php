@@ -227,7 +227,7 @@ class AutoPoolPlacementTest extends TestCase
         $this->assertDatabaseHas('user_auto_pool_tree', [
             'user_id' => $sponsor->id,
             'tree_id' => $direct->id,
-            'position' => UserAutoPoolTree::POSITION_TWO,
+            'position' => UserAutoPoolTree::POSITION_ONE,
             'pool_type' => UserAutoPoolTree::POOL_SILVER,
         ]);
         $this->assertSame(2, UserAutoPoolTree::query()->where('user_id', $direct->id)->where('tree_id', UserAutoPoolTree::TREE_NONE)->count());
@@ -330,7 +330,7 @@ class AutoPoolPlacementTest extends TestCase
             'user_id' => $earlier->id,
             'pool_type' => UserAutoPoolTree::POOL_SILVER,
             'tree_id' => $later->id,
-            'position' => UserAutoPoolTree::POSITION_TWO,
+            'position' => UserAutoPoolTree::POSITION_ONE,
         ]);
         $this->assertSame(2, UserAutoPoolTree::query()->where('user_id', $later->id)->where('tree_id', UserAutoPoolTree::TREE_NONE)->count());
         $this->assertSame(4, UserAutoPoolTree::query()->count());
@@ -439,5 +439,60 @@ class AutoPoolPlacementTest extends TestCase
             'pool_type' => UserAutoPoolTree::POOL_SILVER,
         ]);
         $this->assertSame(2, UserAutoPoolTree::query()->where('user_id', $right->id)->where('tree_id', UserAutoPoolTree::TREE_NONE)->count());
+    }
+
+    public function test_placement_takes_the_left_seat_before_the_right_seat(): void
+    {
+        $sponsor = User::factory()->create([
+            'user_name' => 'GSI8600001',
+            'sponsor_name' => null,
+        ]);
+        $first = User::factory()->create([
+            'user_name' => 'GSI8600002',
+            'sponsor_name' => 'GSI8600001',
+            'position' => 'right',
+        ]);
+        $second = User::factory()->create([
+            'user_name' => 'GSI8600003',
+            'sponsor_name' => 'GSI8600001',
+            'position' => 'right',
+        ]);
+        $third = User::factory()->create([
+            'user_name' => 'GSI8600004',
+            'sponsor_name' => 'GSI8600001',
+            'position' => 'right',
+        ]);
+        $silver = Package::query()->where('package_name', 'SILVER PACKAGE')->firstOrFail();
+
+        foreach ([$sponsor, $first, $second, $third] as $index => $member) {
+            UserPackageQualification::factory()->create([
+                'user_id' => $member->id,
+                'package_id' => $silver->id,
+                'is_qualified' => true,
+                'qualified_at' => '2026-11-0'.($index + 1).' 10:00:00',
+                'status' => 0,
+            ]);
+        }
+
+        $this->assertSame(4, UserAutoPoolTree::placeQualified());
+        $this->assertDatabaseHas('user_auto_pool_tree', [
+            'user_id' => $sponsor->id,
+            'tree_id' => $first->id,
+            'position' => UserAutoPoolTree::POSITION_ONE,
+        ]);
+        $this->assertDatabaseHas('user_auto_pool_tree', [
+            'user_id' => $sponsor->id,
+            'tree_id' => $second->id,
+            'position' => UserAutoPoolTree::POSITION_TWO,
+        ]);
+        $this->assertDatabaseHas('user_auto_pool_tree', [
+            'user_id' => $first->id,
+            'tree_id' => $third->id,
+            'position' => UserAutoPoolTree::POSITION_ONE,
+        ]);
+        $this->assertDatabaseMissing('user_auto_pool_tree', [
+            'user_id' => $second->id,
+            'tree_id' => $third->id,
+        ]);
     }
 }

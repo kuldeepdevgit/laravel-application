@@ -237,7 +237,7 @@ class UserAutoPoolTree extends Model
     }
 
     /**
-     * Update the sponsor's open seat on this member's side. A filled seat spills down that side.
+     * Fill the first open seat under the sponsor: left, then right, then the same order one level down.
      */
     private static function occupySponsorSeat(User $user, int $pool): bool
     {
@@ -247,39 +247,72 @@ class UserAutoPoolTree extends Model
             return false;
         }
 
-        $side = strtolower((string) $user->position) === 'right'
-            ? self::POSITION_TWO
-            : self::POSITION_ONE;
-        $holderId = (int) $sponsor->getKey();
+        $sponsorId = (int) $sponsor->getKey();
+        /** @var list<int> $queue */
+        $queue = [$sponsorId];
         $seen = [];
 
-        while (! isset($seen[$holderId])) {
-            $seen[$holderId] = true;
-            $slot = static::query()
-                ->where('user_id', $holderId)
-                ->where('pool_type', $pool)
-                ->where('position', $side)
-                ->orderBy('id')
-                ->first();
+        while ($queue !== []) {
+            $holderId = array_shift($queue);
 
-            if (! $slot instanceof self) {
-                return false;
+            if (isset($seen[$holderId])) {
+                continue;
             }
 
-            if ((int) $slot->tree_id === self::TREE_NONE) {
-                $updated = static::query()
-                    ->whereKey($slot->getKey())
-                    ->where('tree_id', self::TREE_NONE)
-                    ->update(['tree_id' => $user->getKey()]);
+            $seen[$holderId] = true;
+            $slots = static::query()
+                ->where('user_id', $holderId)
+                ->where('pool_type', $pool)
+                ->orderBy('position')
+                ->orderBy('id')
+                ->get()
+                ->unique('position')
+                ->keyBy('position');
 
-                if ($updated === 1) {
-                    return true;
+            if ($slots->isEmpty()) {
+                if ($holderId === $sponsorId) {
+                    return false;
                 }
 
                 continue;
             }
 
-            $holderId = (int) $slot->tree_id;
+            $deeper = [];
+
+            foreach ([self::POSITION_ONE, self::POSITION_TWO] as $position) {
+                $slot = $slots->get($position);
+
+                if (! $slot instanceof self) {
+                    continue;
+                }
+
+                if ((int) $slot->tree_id === self::TREE_NONE) {
+                    $updated = static::query()
+                        ->whereKey($slot->getKey())
+                        ->where('tree_id', self::TREE_NONE)
+                        ->update(['tree_id' => $user->getKey()]);
+
+                    if ($updated === 1) {
+                        return true;
+                    }
+
+                    $slot = static::query()->find($slot->getKey());
+                }
+
+                if (! $slot instanceof self) {
+                    continue;
+                }
+
+                $occupantId = (int) $slot->tree_id;
+
+                if ($occupantId !== self::TREE_NONE && ! isset($seen[$occupantId])) {
+                    $deeper[] = $occupantId;
+                }
+            }
+
+            foreach ($deeper as $occupantId) {
+                $queue[] = $occupantId;
+            }
         }
 
         return false;
