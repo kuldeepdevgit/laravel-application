@@ -69,7 +69,7 @@ class DashboardTest extends TestCase
             ->assertSee('3x Matrix Level Income')
             ->assertSeeInOrder(['Franchise Income History', '3x Matrix Level Income', 'Wallet'])
             ->assertSee('2x Matrix Income')
-            ->assertSeeInOrder(['Silver', 'Gold', 'Diamond', 'Auto Pool Wallet'])
+            ->assertSeeInOrder(['Silver', 'Gold', 'Diamond', '2x Matrix Wallet'])
             ->assertDontSee('Self ROI Income')
             ->assertDontSee('Level Income History')
             ->assertDontSee('Level ROI Income History')
@@ -277,7 +277,7 @@ class DashboardTest extends TestCase
             ->assertSee('3x Matrix Level Income')
             ->assertSeeInOrder(['Franchise Income History', '3x Matrix Level Income', 'Wallet'])
             ->assertSee('2x Matrix Income')
-            ->assertSeeInOrder(['Silver', 'Gold', 'Diamond', 'Auto Pool Wallet'])
+            ->assertSeeInOrder(['Silver', 'Gold', 'Diamond', '2x Matrix Wallet'])
             ->assertSee('Salary Income')
             ->assertDontSee('Self ROI Income');
 
@@ -1005,9 +1005,11 @@ class DashboardTest extends TestCase
         $page = $this->actingAs($member)
             ->get('/user/autopool/wallet')
             ->assertOk()
-            ->assertSee('<h1>Auto Pool Wallet</h1>', false)
-            ->assertSee('<h2>Auto Pool Wallet</h2>', false)
-            ->assertSee('Pool name')
+            ->assertSee('<h1>2x Matrix Wallet</h1>', false)
+            ->assertSee('<h2>2x Matrix Wallet</h2>', false)
+            ->assertSee('2x Matrix')
+            ->assertDontSee('Auto Pool Wallet')
+            ->assertDontSee('Pool name')
             ->assertSee('Income')
             ->assertSeeInOrder(['Silver', 'Gold', 'Diamond', 'Total income'])
             ->assertSee('₹0.00');

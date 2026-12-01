@@ -64,7 +64,7 @@ class AutoPoolController extends Controller
         ];
 
         return view('dashboard.autopool-wallet', [
-            'heading' => 'Auto Pool Wallet',
+            'heading' => '2x Matrix Wallet',
             'user' => $user,
             'rows' => $rows,
             'total' => round(array_sum(array_column($rows, 'income')), 2),

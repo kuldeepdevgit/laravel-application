@@ -11,7 +11,7 @@
             <table class="table table-bordered align-middle mb-0 team-table">
                 <thead>
                     <tr>
-                        <th scope="col">Pool name</th>
+                        <th scope="col">2x Matrix</th>
                         <th scope="col">Income</th>
                     </tr>
                 </thead>

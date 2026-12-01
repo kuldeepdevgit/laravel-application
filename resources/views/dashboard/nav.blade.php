@@ -48,7 +48,7 @@
                 ['label' => 'Silver', 'pool' => 'silver', 'icon' => 'bi-circle'],
                 ['label' => 'Gold', 'pool' => 'gold', 'icon' => 'bi-circle-fill'],
                 ['label' => 'Diamond', 'pool' => 'diamond', 'icon' => 'bi-gem'],
-                ['label' => 'Auto Pool Wallet', 'route' => 'user.autopool.wallet', 'icon' => 'bi-wallet2'],
+                ['label' => '2x Matrix Wallet', 'route' => 'user.autopool.wallet', 'icon' => 'bi-wallet2'],
             ],
         ],
         [
