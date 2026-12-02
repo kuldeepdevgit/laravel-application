@@ -890,6 +890,7 @@ class DashboardTest extends TestCase
             ->assertSee('Name')
             ->assertSee('ID')
             ->assertSee('Your position')
+            ->assertSee('pool-board is-wide', false)
             ->assertSee('<h1>2x Matrix Income — Silver</h1>', false)
             ->assertSee('<h2>2x Matrix Income — Silver</h2>', false)
             ->assertDontSee('Your silver seat in the 2x matrix, and the two positions under you.')

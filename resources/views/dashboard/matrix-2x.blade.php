@@ -18,7 +18,7 @@
     </div>
 @endif
 
-<div class="pool-board">
+<div class="pool-board is-wide">
     <ul class="pool-tree">
         @include('dashboard.pool-branch', ['node' => $matrix])
     </ul>
