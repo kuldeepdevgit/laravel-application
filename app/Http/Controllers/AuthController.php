@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\EmailTemplate;
 use App\Models\User;
+use App\Models\UserAutoPoolMemberList;
 use App\Services\TemplateMailer;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
@@ -36,7 +37,13 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        $home = $request->user()->isSuperAdmin()
+        $account = $request->user();
+
+        if ($account instanceof User) {
+            UserAutoPoolMemberList::syncFor($account);
+        }
+
+        $home = $account instanceof User && $account->isSuperAdmin()
             ? route('admin.dashboard')
             : route('dashboard');
 

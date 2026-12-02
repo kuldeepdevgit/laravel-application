@@ -275,6 +275,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Auto pool side lists for this member. The same member can have more than one row.
+     *
+     * @return HasMany<UserAutoPoolMemberList, $this>
+     */
+    public function autoPoolMemberLists(): HasMany
+    {
+        return $this->hasMany(UserAutoPoolMemberList::class);
+    }
+
+    /**
      * @return HasMany<WalletEntry, $this>
      */
     public function walletEntries(): HasMany
