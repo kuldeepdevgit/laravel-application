@@ -21,6 +21,16 @@
             ],
         ],
         [
+            'label' => '4x Matrix Matching',
+            'icon' => 'bi-diagram-2',
+            'items' => [
+                ['label' => 'Left Team', 'section' => 'matching-left-team', 'icon' => 'bi-arrow-left'],
+                ['label' => 'Right Team', 'section' => 'matching-right-team', 'icon' => 'bi-arrow-right'],
+                ['label' => 'Tree', 'section' => 'matching-tree', 'icon' => 'bi-diagram-3'],
+                ['label' => 'Closing History', 'section' => 'matching-closing-history', 'icon' => 'bi-clock-history'],
+            ],
+        ],
+        [
             'label' => 'Fund Management',
             'icon' => 'bi-wallet2',
             'items' => [

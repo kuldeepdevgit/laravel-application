@@ -65,6 +65,10 @@ class DashboardController extends Controller
             'qualification' => ['Qualification', 'When an admin approves an order, your sponsor is checked. They qualify when they hold a package and the total paid or confirmed BV of members who joined directly under them reaches the direct selling BV saved on that package.'],
             'my-team' => ['My Team', 'Members who joined directly under your account will be listed here.'],
             'my-downline-team' => ['My Downline Team', 'Members in your downline are counted through '.User::DOWNLINE_DEPTH.' levels.'],
+            'matching-left-team' => ['Left Team', 'Members placed on your left side, and everyone under them, through '.User::DOWNLINE_DEPTH.' levels.'],
+            'matching-right-team' => ['Right Team', 'Members placed on your right side, and everyone under them, through '.User::DOWNLINE_DEPTH.' levels.'],
+            'matching-tree' => ['Tree', 'Your account is at the top. Each side shows the members placed there, through two more levels.'],
+            'matching-closing-history' => ['Closing History', 'Matching closings for your account will be listed here.'],
             'fund-management' => ['Fund Management', 'Fund activity for your account will be listed here.'],
             'fund-request-usdt' => ['Fund Request (USDT)', 'Request a USDT fund transfer for your account.'],
             'fund-request-list' => ['Fund Request List', 'Your fund requests will be listed here.'],
@@ -103,6 +107,8 @@ class DashboardController extends Controller
         $members = match ($section) {
             'my-team' => $user->directMembers(),
             'my-downline-team' => $user->downlineMembers(),
+            'matching-left-team' => $user->legMembers('left'),
+            'matching-right-team' => $user->legMembers('right'),
             default => null,
         };
         $franchiseRows = $section === 'franchise-income-history'
@@ -164,9 +170,10 @@ class DashboardController extends Controller
             'referral' => $referral,
             'user' => $user,
             'members' => $members,
-            'downlineCounts' => $section === 'my-downline-team' && $members instanceof Collection
+            'downlineCounts' => in_array($section, ['my-downline-team', 'matching-left-team', 'matching-right-team'], true) && $members instanceof Collection
                 ? $this->downlineLevelCounts($members)
                 : null,
+            'matchingTree' => $section === 'matching-tree' ? $user->matchingTree() : null,
             'orders' => $history['orders'],
             'orderSearch' => $history['orderSearch'],
             'orderTotal' => $history['orderTotal'],

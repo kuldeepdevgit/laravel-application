@@ -345,6 +345,98 @@ class User extends Authenticatable
     }
 
     /**
+     * Members on one binary leg. Level 1 is a direct member placed on that side.
+     * Everyone they sponsor stays on the same leg.
+     *
+     * @return Collection<int, static>
+     */
+    public function legMembers(string $position, int $depth = self::DOWNLINE_DEPTH): Collection
+    {
+        $members = new Collection;
+        /** @var array<int, true> $seen */
+        $seen = [(int) $this->getKey() => true];
+        $keys = [];
+
+        foreach ($this->directMembers() as $member) {
+            if ($member->position !== $position || isset($seen[(int) $member->getKey()])) {
+                continue;
+            }
+
+            $seen[(int) $member->getKey()] = true;
+            $member->setAttribute('downline_level', 1);
+            $members->push($member);
+
+            foreach ($member->sponsorMatchKeys() as $key) {
+                $keys[$key] = $key;
+            }
+        }
+
+        for ($level = 2; $level <= $depth && $keys !== []; $level++) {
+            $levelMembers = $this->membersSponsoredBy(array_values($keys))
+                ->reject(fn (self $member): bool => isset($seen[(int) $member->getKey()]))
+                ->values();
+
+            if ($levelMembers->isEmpty()) {
+                break;
+            }
+
+            $nextKeys = [];
+
+            foreach ($levelMembers as $member) {
+                $seen[(int) $member->getKey()] = true;
+                $member->setAttribute('downline_level', $level);
+                $members->push($member);
+
+                foreach ($member->sponsorMatchKeys() as $key) {
+                    $nextKeys[$key] = $key;
+                }
+            }
+
+            $keys = $nextKeys;
+        }
+
+        return $members;
+    }
+
+    /**
+     * This member, with the left and right members under them.
+     * Depth counts this member as level 1.
+     *
+     * @return array{user: static, side: string|null, left: list<array>, right: list<array>}
+     */
+    public function matchingTree(int $depth = 3): array
+    {
+        return $this->matchingNode($depth, null);
+    }
+
+    /**
+     * @return array{user: static, side: string|null, left: list<array>, right: list<array>}
+     */
+    private function matchingNode(int $depth, ?string $side): array
+    {
+        $node = [
+            'user' => $this,
+            'side' => $side,
+            'left' => [],
+            'right' => [],
+        ];
+
+        if ($depth <= 1) {
+            return $node;
+        }
+
+        foreach ($this->directMembers() as $member) {
+            if (! in_array($member->position, ['left', 'right'], true)) {
+                continue;
+            }
+
+            $node[$member->position][] = $member->matchingNode($depth - 1, $member->position);
+        }
+
+        return $node;
+    }
+
+    /**
      * Names and usernames that a new member can store as sponsor_name.
      *
      * @return list<string>

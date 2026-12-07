@@ -41,7 +41,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9">No members in your downline.</td>
+                    <td colspan="9">{{ $emptyMessage ?? 'No members in your downline.' }}</td>
                 </tr>
             @endforelse
         </tbody>

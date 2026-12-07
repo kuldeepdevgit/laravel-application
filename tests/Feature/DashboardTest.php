@@ -57,6 +57,8 @@ class DashboardTest extends TestCase
             ->assertSee('Qualification')
             ->assertSee('My Team')
             ->assertSee('My Downline Team')
+            ->assertSee('4x Matrix Matching')
+            ->assertSeeInOrder(['Left Team', 'Right Team', 'Tree', 'Closing History'])
             ->assertSee('Fund Management')
             ->assertSee('Fund Request (USDT)')
             ->assertSee('Fund Request List')
@@ -572,6 +574,72 @@ class DashboardTest extends TestCase
         $this->assertCount(1, $downline);
         $this->assertTrue($second->is($downline->first()));
         $this->assertSame(1, (int) $downline->first()->getAttribute('downline_level'));
+    }
+
+    public function test_matching_menu_lists_each_binary_leg_and_the_tree(): void
+    {
+        $root = User::factory()->create([
+            'name' => 'Avery Chen',
+            'user_name' => 'GSI6185588',
+        ]);
+        User::factory()->create([
+            'name' => 'Riley Shaw',
+            'user_name' => 'GSI2000001',
+            'sponsor_name' => 'GSI6185588',
+            'position' => 'left',
+        ]);
+        User::factory()->create([
+            'name' => 'Mina Cole',
+            'user_name' => 'GSI2000003',
+            'sponsor_name' => 'Riley Shaw',
+            'position' => 'right',
+        ]);
+        User::factory()->create([
+            'name' => 'Noah Patel',
+            'user_name' => 'GSI2000002',
+            'sponsor_name' => 'Avery Chen',
+            'position' => 'right',
+        ]);
+        User::factory()->create([
+            'name' => 'Someone Else',
+            'sponsor_name' => 'Other Sponsor',
+            'position' => 'left',
+        ]);
+
+        $this->actingAs($root)
+            ->get('/dashboard/matching-left-team')
+            ->assertOk()
+            ->assertSee('Left Team')
+            ->assertSee('placed on your left side')
+            ->assertSee('Riley Shaw')
+            ->assertSee('Mina Cole')
+            ->assertDontSee('Noah Patel')
+            ->assertDontSee('Someone Else')
+            ->assertDontSee('No members on your left team.');
+
+        $this->actingAs($root)
+            ->get('/dashboard/matching-right-team')
+            ->assertOk()
+            ->assertSee('Right Team')
+            ->assertSee('Noah Patel')
+            ->assertDontSee('Riley Shaw')
+            ->assertDontSee('Mina Cole');
+
+        $this->actingAs($root)
+            ->get('/dashboard/matching-tree')
+            ->assertOk()
+            ->assertSee('Tree')
+            ->assertSee('Avery Chen')
+            ->assertSee('Riley Shaw')
+            ->assertSee('Mina Cole')
+            ->assertSee('Noah Patel')
+            ->assertDontSee('Someone Else');
+
+        $this->actingAs($root)
+            ->get('/dashboard/matching-closing-history')
+            ->assertOk()
+            ->assertSee('Closing History')
+            ->assertSee('Matching closings for your account will be listed here.');
     }
 
     public function test_update_wallet_address_shows_the_wallet_field(): void

@@ -29,11 +29,24 @@
             <p class="text-secondary">{{ $intro }}</p>
             @include('dashboard.my-team')
         </section>
-    @elseif ($section === 'my-downline-team')
+    @elseif (in_array($section, ['my-downline-team', 'matching-left-team', 'matching-right-team'], true))
+        @php
+            $emptyMessage = match ($section) {
+                'matching-left-team' => 'No members on your left team.',
+                'matching-right-team' => 'No members on your right team.',
+                default => 'No members in your downline.',
+            };
+        @endphp
         <section class="panel">
             <h2>{{ $heading }}</h2>
             <p class="text-secondary">{{ $intro }}</p>
-            @include('dashboard.my-downline-team')
+            @include('dashboard.my-downline-team', ['emptyMessage' => $emptyMessage])
+        </section>
+    @elseif ($section === 'matching-tree')
+        <section class="panel">
+            <h2>{{ $heading }}</h2>
+            <p class="text-secondary">{{ $intro }}</p>
+            @include('dashboard.matching-tree')
         </section>
     @elseif ($section === 'qualification')
         <section class="panel">
