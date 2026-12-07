@@ -55,7 +55,8 @@ class UserAutoPoolMemberList extends Model
 
     /**
      * Refresh this member's left and right ids for every pool they have seats in.
-     * Ids are stored as 1,2,3. A side with nobody seated stays empty.
+     * A new row stores every member on that side as 1,2,3.
+     * An existing row keeps a side that already has ids. A blank side is filled from that seat's tree_id.
      */
     public static function syncFor(User $user): void
     {
@@ -80,29 +81,60 @@ class UserAutoPoolMemberList extends Model
             return;
         }
 
-        $seen = [];
-        $values = [
-            'left_side_member' => static::formatIds(static::sideMemberIds($ownerId, UserAutoPoolTree::POSITION_ONE, $seats, $seen)),
-            'right_side_member' => static::formatIds(static::sideMemberIds($ownerId, UserAutoPoolTree::POSITION_TWO, $seats, $seen)),
-        ];
         $lists = static::query()
             ->where('user_id', $ownerId)
             ->where('pool_type', $pool)
             ->get();
 
         if ($lists->isEmpty()) {
+            $seen = [];
             static::query()->create([
                 'user_id' => $ownerId,
                 'pool_type' => $pool,
-                ...$values,
+                'left_side_member' => static::formatIds(static::sideMemberIds($ownerId, UserAutoPoolTree::POSITION_ONE, $seats, $seen)),
+                'right_side_member' => static::formatIds(static::sideMemberIds($ownerId, UserAutoPoolTree::POSITION_TWO, $seats, $seen)),
             ]);
 
             return;
         }
 
         foreach ($lists as $list) {
-            $list->update($values);
+            $values = [];
+
+            if (blank($list->left_side_member)) {
+                $treeId = static::directTreeId($ownerId, UserAutoPoolTree::POSITION_ONE, $seats);
+
+                if ($treeId !== null) {
+                    $values['left_side_member'] = (string) $treeId;
+                }
+            }
+
+            if (blank($list->right_side_member)) {
+                $treeId = static::directTreeId($ownerId, UserAutoPoolTree::POSITION_TWO, $seats);
+
+                if ($treeId !== null) {
+                    $values['right_side_member'] = (string) $treeId;
+                }
+            }
+
+            if ($values !== []) {
+                $list->update($values);
+            }
         }
+    }
+
+    /**
+     * @param  Collection<int, Collection<int, UserAutoPoolTree>>  $seats
+     */
+    private static function directTreeId(int $ownerId, int $position, Collection $seats): ?int
+    {
+        $seat = $seats->get($ownerId, collect())->unique('position')->keyBy('position')->get($position);
+
+        if (! $seat instanceof UserAutoPoolTree || (int) $seat->tree_id === UserAutoPoolTree::TREE_NONE) {
+            return null;
+        }
+
+        return (int) $seat->tree_id;
     }
 
     /**

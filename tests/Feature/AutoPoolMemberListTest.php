@@ -128,8 +128,34 @@ class AutoPoolMemberListTest extends TestCase
         $this->assertSame(2, UserAutoPoolMemberList::query()->where('user_id', $member->id)->count());
         $this->assertDatabaseHas('user_auto_pool_member_list', [
             'user_id' => $member->id,
-            'left_side_member' => $left->id.','.$deep->id,
+            'left_side_member' => '99',
+            'right_side_member' => '98',
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+
+        UserAutoPoolMemberList::query()
+            ->where('user_id', $member->id)
+            ->where('pool_type', UserAutoPoolTree::POOL_SILVER)
+            ->update([
+                'left_side_member' => null,
+                'right_side_member' => null,
+            ]);
+
+        $this->post('/logout');
+        $this->post('/login', [
+            'email' => $member->email,
+            'password' => 'password1',
+        ])->assertRedirect('/dashboard');
+
+        $this->assertDatabaseHas('user_auto_pool_member_list', [
+            'user_id' => $member->id,
+            'left_side_member' => (string) $left->id,
             'right_side_member' => (string) $right->id,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        $this->assertDatabaseMissing('user_auto_pool_member_list', [
+            'user_id' => $member->id,
+            'left_side_member' => $left->id.','.$deep->id,
             'pool_type' => UserAutoPoolTree::POOL_SILVER,
         ]);
 
