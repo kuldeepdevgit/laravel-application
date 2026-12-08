@@ -1,13 +1,13 @@
 <?php 
 function validation($con){
 	
-	$v1="SELECT left_id,COUNT(left_id) as total_count FROM `users` WHERE left_id!='0' and website_role='".website_role."' GROUP by left_id  HAVING total_count>1";
+	$v1="SELECT left_id,COUNT(left_id) as total_count FROM `users` WHERE left_id!='0'  GROUP by left_id  HAVING total_count>1";
 	$command=mysqli_num_rows(mysqli_query($con,$v1));
 	if(!empty($command)){
 		exit("Something Went Wrong Left Side");
 	}
 	
-	$v2="SELECT right_id,COUNT(right_id) as total_count FROM `users` WHERE right_id!='0' and website_role='".website_role."' GROUP by right_id  HAVING total_count>1";
+	$v2="SELECT right_id,COUNT(right_id) as total_count FROM `users` WHERE right_id!='0'  GROUP by right_id  HAVING total_count>1";
 	$command=mysqli_num_rows(mysqli_query($con,$v1));
 	if(!empty($command)){
 		exit("Something Went Wrong Right Side");
