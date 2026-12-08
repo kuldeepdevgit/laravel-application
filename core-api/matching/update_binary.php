@@ -1,0 +1,11 @@
+<?php 
+include_once("../../connection.php");
+include_once("matching_validation.php");
+include_once("user_matching_counting.php");
+define("AddBinary","YES");
+validation($con);
+update_treestatus($con);
+include_once("addtree.php");
+validation($con);
+update_treestatus($con);
+?>
