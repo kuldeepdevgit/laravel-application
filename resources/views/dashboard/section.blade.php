@@ -40,7 +40,10 @@
         <section class="panel">
             <h2>{{ $heading }}</h2>
             <p class="text-secondary">{{ $intro }}</p>
-            @include('dashboard.my-downline-team', ['emptyMessage' => $emptyMessage])
+            @include('dashboard.my-downline-team', [
+                'emptyMessage' => $emptyMessage,
+                'showLevels' => $section === 'my-downline-team',
+            ])
         </section>
     @elseif ($section === 'matching-tree')
         <section class="panel">

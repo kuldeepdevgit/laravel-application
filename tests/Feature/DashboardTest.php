@@ -615,7 +615,10 @@ class DashboardTest extends TestCase
             ->assertSee('Mina Cole')
             ->assertDontSee('Noah Patel')
             ->assertDontSee('Someone Else')
-            ->assertDontSee('No members on your left team.');
+            ->assertDontSee('No members on your left team.')
+            ->assertDontSee('Level 1')
+            ->assertDontSee('Level 10')
+            ->assertDontSee('across 10 levels');
 
         $this->actingAs($root)
             ->get('/dashboard/matching-right-team')
@@ -623,7 +626,10 @@ class DashboardTest extends TestCase
             ->assertSee('Right Team')
             ->assertSee('Noah Patel')
             ->assertDontSee('Riley Shaw')
-            ->assertDontSee('Mina Cole');
+            ->assertDontSee('Mina Cole')
+            ->assertDontSee('Level 1')
+            ->assertDontSee('Level 10')
+            ->assertDontSee('across 10 levels');
 
         $this->actingAs($root)
             ->get('/dashboard/matching-tree')

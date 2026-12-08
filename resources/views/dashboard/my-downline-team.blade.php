@@ -1,22 +1,26 @@
-<div class="row g-2 mb-3">
-    @foreach ($downlineCounts as $level => $count)
-        <div class="col-6 col-md-4 col-lg-2">
-            <article class="stat-card">
-                <span>Level {{ $level }}</span>
-                <strong>{{ $count }}</strong>
-            </article>
-        </div>
-    @endforeach
-</div>
+@if ($showLevels ?? true)
+    <div class="row g-2 mb-3">
+        @foreach ($downlineCounts as $level => $count)
+            <div class="col-6 col-md-4 col-lg-2">
+                <article class="stat-card">
+                    <span>Level {{ $level }}</span>
+                    <strong>{{ $count }}</strong>
+                </article>
+            </div>
+        @endforeach
+    </div>
 
-<p class="mb-3"><strong>{{ $members->count() }}</strong> {{ $members->count() === 1 ? 'member' : 'members' }} across {{ count($downlineCounts) }} levels.</p>
+    <p class="mb-3"><strong>{{ $members->count() }}</strong> {{ $members->count() === 1 ? 'member' : 'members' }} across {{ count($downlineCounts) }} levels.</p>
+@endif
 
 <div class="table-responsive">
     <table class="table table-bordered align-middle mb-0 team-table">
         <thead>
             <tr>
                 <th scope="col">#</th>
-                <th scope="col">Level</th>
+                @if ($showLevels ?? true)
+                    <th scope="col">Level</th>
+                @endif
                 <th scope="col">Full Name</th>
                 <th scope="col">User Name</th>
                 <th scope="col">Phone Number</th>
@@ -30,7 +34,9 @@
             @forelse ($members as $member)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
-                    <td>{{ $member->downline_level }}</td>
+                    @if ($showLevels ?? true)
+                        <td>{{ $member->downline_level }}</td>
+                    @endif
                     <td>{{ $member->name }}</td>
                     <td>{{ $member->user_name ?: '—' }}</td>
                     <td>{{ $member->phone_number ?: '—' }}</td>
@@ -41,7 +47,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="9">{{ $emptyMessage ?? 'No members in your downline.' }}</td>
+                    <td colspan="{{ ($showLevels ?? true) ? 9 : 8 }}">{{ $emptyMessage ?? 'No members in your downline.' }}</td>
                 </tr>
             @endforelse
         </tbody>
