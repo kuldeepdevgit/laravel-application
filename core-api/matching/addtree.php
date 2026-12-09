@@ -70,7 +70,7 @@ function call_leftrightvalue($con,$sponsor_name,$user_id,$keyposition,$position)
 function addtree($con,$sponsor_name,$user_id,$keyposition,$position){
 	$arr = array("error"=>"1","message"=>"Something Missing");
 	validation($con);
-	$query1="Update users set $keyposition='$user_id' where user_id='$sponsor_name' and website_role='".website_role."'";
+	$query1="Update users set $keyposition='$user_id' where id='$sponsor_name' ";
 	$command_run= mysqli_query($con,$query1);
 	if($command_run){
 		validation($con);
