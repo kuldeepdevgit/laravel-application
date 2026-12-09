@@ -638,6 +638,7 @@ class DashboardTest extends TestCase
             ->assertSee('data-user-id="'.$root->id.'"', false)
             ->assertSee('https://www.gsihomeshop.com/core-api/matching/user_matching_view_format.php', false)
             ->assertSee('https://www.gsihomeshop.com/dashboard/matching-tree', false)
+            ->assertSee('https://gsihomeshop.com/css/stylestree.css', false)
             ->assertSee('user_id', false)
             ->assertSee('update_matching_team_url', false);
 
@@ -645,7 +646,8 @@ class DashboardTest extends TestCase
             ->get('/dashboard/matching-closing-history')
             ->assertOk()
             ->assertSee('Closing History')
-            ->assertSee('Matching closings for your account will be listed here.');
+            ->assertSee('Matching closings for your account will be listed here.')
+            ->assertDontSee('https://gsihomeshop.com/css/stylestree.css', false);
     }
 
     public function test_update_wallet_address_shows_the_wallet_field(): void

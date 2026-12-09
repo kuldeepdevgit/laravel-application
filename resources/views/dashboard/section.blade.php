@@ -1,5 +1,11 @@
 @extends('dashboard.layout')
 
+@if ($section === 'matching-tree')
+    @push('styles')
+        <link href="https://gsihomeshop.com/css/stylestree.css" rel="stylesheet">
+    @endpush
+@endif
+
 @section('title', $heading.' — '.$user->name)
 
 @section('heading', $heading)
