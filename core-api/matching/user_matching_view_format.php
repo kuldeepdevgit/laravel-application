@@ -1,4 +1,11 @@
-<?php 
+<?php
+$matchingOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+
+if (in_array($matchingOrigin, ['https://www.gsihomeshop.com', 'https://gsihomeshop.com'], true)) {
+    header('Access-Control-Allow-Origin: '.$matchingOrigin);
+    header('Vary: Origin');
+}
+
 include_once("../../connection.php");
 include_once("user_matching_view_loop_function.php");
 $user_id = $_POST['user_id'];

@@ -2,7 +2,7 @@
     id="matching-tree"
     class="matching-tree overflow-auto"
     data-user-id="{{ $user->getKey() }}"
-    data-view-url="https://gsihomeshop.com/core-api/matching/user_matching_view_format.php"
+    data-view-url="https://www.gsihomeshop.com/core-api/matching/user_matching_view_format.php"
     data-update-url="https://www.gsihomeshop.com/dashboard/matching-tree"
 >
     <p class="text-secondary mb-0">Loading your team.</p>
@@ -57,7 +57,7 @@
                         const source = image.getAttribute('src') ?? '';
 
                         if (source.startsWith('/')) {
-                            image.src = 'https://gsihomeshop.com' + source;
+                            image.src = window.location.origin + source;
                         }
                     });
                     runScripts(matchingTree);
