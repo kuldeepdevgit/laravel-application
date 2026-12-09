@@ -2,7 +2,7 @@
 if(!defined('AddBinary')) {
   die("constent is not define");
 }
-$qlist="SELECT user_id,sponsor_name,position   FROM users WHERE  a_match='0'  and website_role='".website_role."' order by user_id ASC limit 1";
+$qlist="SELECT id as user_id,sponsor_name,position   FROM users WHERE  a_match='0'   order by id ASC limit 1";
 $user_info = query_fetch_data($con,$qlist);
 if($user_info){
 	for($i=0;$i<count($user_info);$i++){
