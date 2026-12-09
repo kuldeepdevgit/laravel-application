@@ -1,7 +1,7 @@
 <?php 
 function user_matching_counting($con,$user_id,$loop_time){
 	
-	$checkpaid=mysqli_num_rows(mysqli_query($con,"SELECT user_id FROM users WHERE  user_id='$user_id'"));
+	$checkpaid=mysqli_num_rows(mysqli_query($con,"SELECT id as user_id FROM users WHERE  id='$user_id'"));
 	if($checkpaid){
 	$check=mysqli_fetch_assoc(mysqli_query($con,"Select user_leftlist,user_onlyleft,user_rightlist,user_onlyright from user_matching_binaryabtree where user_id='$user_id'"));
 		if($check){
