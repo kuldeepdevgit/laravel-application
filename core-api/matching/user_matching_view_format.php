@@ -5,7 +5,7 @@ $user_id = $_POST['user_id'];
 $update_matching_team_url = $_POST['update_matching_team_url'];
 
 if($user_id){
-	$get_data=query_fetch_data($con,"Select user_name,name as full_name,user_paid,left_id,right_id from users where user_id='$user_id'");
+	$get_data=query_fetch_data($con,"Select user_name,name as full_name,user_paid,left_id,right_id from users where id='$user_id'");
 	if($get_data){
 		$user_name = $get_data['0']['user_name'];
 		$full_name = $get_data['0']['full_name'];
