@@ -173,7 +173,6 @@ class DashboardController extends Controller
             'downlineCounts' => in_array($section, ['my-downline-team', 'matching-left-team', 'matching-right-team'], true) && $members instanceof Collection
                 ? $this->downlineLevelCounts($members)
                 : null,
-            'matchingTree' => $section === 'matching-tree' ? $user->matchingTree() : null,
             'orders' => $history['orders'],
             'orderSearch' => $history['orderSearch'],
             'orderTotal' => $history['orderTotal'],

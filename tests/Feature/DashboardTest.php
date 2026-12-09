@@ -635,11 +635,11 @@ class DashboardTest extends TestCase
             ->get('/dashboard/matching-tree')
             ->assertOk()
             ->assertSee('Tree')
-            ->assertSee('Avery Chen')
-            ->assertSee('Riley Shaw')
-            ->assertSee('Mina Cole')
-            ->assertSee('Noah Patel')
-            ->assertDontSee('Someone Else');
+            ->assertSee('data-user-id="'.$root->id.'"', false)
+            ->assertSee('https://gsihomeshop.com/core-api/matching/user_matching_view_format.php', false)
+            ->assertSee('https://gsihomeshop.com/core-api/matching/user_matching_get_counting.php', false)
+            ->assertSee('user_id', false)
+            ->assertSee('update_matching_team_url', false);
 
         $this->actingAs($root)
             ->get('/dashboard/matching-closing-history')
