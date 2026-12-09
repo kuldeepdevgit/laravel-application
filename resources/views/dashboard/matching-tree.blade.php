@@ -3,7 +3,7 @@
     class="matching-tree overflow-auto"
     data-user-id="{{ $user->getKey() }}"
     data-view-url="https://gsihomeshop.com/core-api/matching/user_matching_view_format.php"
-    data-update-url="https://gsihomeshop.com/core-api/matching/user_matching_get_counting.php"
+    data-update-url="https://www.gsihomeshop.com/dashboard/matching-tree"
 >
     <p class="text-secondary mb-0">Loading your team.</p>
 </div>
@@ -43,17 +43,12 @@
             fetch(matchingTree.dataset.viewUrl, {
                 method: 'POST',
                 headers: {
+                    'Accept': 'text/html',
                     'Content-Type': 'application/x-www-form-urlencoded',
                 },
                 body,
             })
-                .then((response) => {
-                    if (! response.ok) {
-                        throw new Error('Matching tree failed');
-                    }
-
-                    return response.text();
-                })
+                .then((response) => response.text())
                 .then((html) => {
                     matchingTree.innerHTML = html.trim() === ''
                         ? '<p class="text-secondary mb-0">No matching team was returned.</p>'
