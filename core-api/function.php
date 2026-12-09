@@ -22,7 +22,7 @@ function get_user_name($con,$user_id){
 	return $quserid['0']['user_name'];
 }
 function getsponsorid($con,$user_name){
-	$quserid=query_fetch_data($con,"Select user_id from users where user_name='$user_name'");
+	$quserid=query_fetch_data($con,"Select id as user_id from users where user_name='$user_name'");
 	return $quserid['0']['user_id'];
 }
 function getleftorightcount($con,$user_id){
