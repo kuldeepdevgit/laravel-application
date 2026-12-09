@@ -27,13 +27,13 @@ function validation($con){
 	}
 }
 function update_treestatus($con){
-	$check_treem=mysqli_query($con,"SELECT user_id,sponsor_name FROM users WHERE a_match=0 and user_id!='1' and sponsor_name!='0' and website_role='".website_role."' order by user_id ASC limit 10");
+	$check_treem=mysqli_query($con,"SELECT id as user_id,sponsor_name FROM users WHERE a_match=0 and id!='1' and sponsor_name!='0' order by id ASC limit 10");
 	if(mysqli_num_rows($check_treem)){
 		while($data=mysqli_fetch_assoc($check_treem)){
 			$tree_point = $user_id = $data['user_id'];
-			$check_num=mysqli_num_rows(mysqli_query($con,"SELECT tree_point from  user_matching_binary_member where  tree_point='$tree_point' and  website_role='".website_role."' "));
+			$check_num=mysqli_num_rows(mysqli_query($con,"SELECT tree_point from  user_matching_binary_member where  tree_point='$tree_point' "));
 			if($check_num>=1){
-				mysqli_query($con,"Update users set a_match='1' where user_id='$user_id' and website_role='".website_role."'");
+				mysqli_query($con,"Update users set a_match='1' where id='$user_id'");
 			}
 		}
 	}
