@@ -636,6 +636,8 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Tree')
             ->assertSee('data-user-id="'.$root->id.'"', false)
+            ->assertSee('/dashboard/matching-tree?user_id=', false)
+            ->assertSee('urlUserId', false)
             ->assertSee('https://www.gsihomeshop.com/core-api/matching/user_matching_view_format.php', false)
             ->assertSee('https://www.gsihomeshop.com/dashboard/matching-tree', false)
             ->assertSee('https://gsihomeshop.com/css/stylestree.css', false)

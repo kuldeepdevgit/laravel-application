@@ -60,6 +60,22 @@
                             image.src = window.location.origin + source;
                         }
                     });
+                    matchingTree.querySelectorAll('a[page_link]').forEach((link) => {
+                        const pageLink = link.getAttribute('page_link') ?? '';
+                        const memberId = new URLSearchParams(pageLink.split('?')[1] ?? '').get('user_id');
+
+                        if (memberId && memberId !== '0') {
+                            link.href = '/dashboard/matching-tree?user_id=' + encodeURIComponent(memberId);
+                        }
+                    });
+                    const rootImage = matchingTree.querySelector('img');
+
+                    if (rootImage && ! rootImage.closest('a')) {
+                        const rootLink = document.createElement('a');
+                        rootLink.href = '/dashboard/matching-tree?user_id=' + encodeURIComponent(userId);
+                        rootImage.replaceWith(rootLink);
+                        rootLink.appendChild(rootImage);
+                    }
                     runScripts(matchingTree);
                 })
                 .catch(() => {
@@ -68,9 +84,14 @@
         };
 
         window.open_userdetils = (userId) => {
-            loadMatchingTree(userId);
+            window.location.assign('/dashboard/matching-tree?user_id=' + encodeURIComponent(userId));
         };
 
-        loadMatchingTree(matchingTree.dataset.userId);
+        const urlUserId = new URLSearchParams(window.location.search).get('user_id');
+        const userId = urlUserId && /^[1-9]\d*$/.test(urlUserId)
+            ? urlUserId
+            : matchingTree.dataset.userId;
+
+        loadMatchingTree(userId);
     </script>
 @endpush
