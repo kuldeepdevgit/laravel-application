@@ -4,7 +4,7 @@ function user_upgrade_anypack($con,$user_id){
 	return $status;
 } 
 function get_my_member_view($con,$user_id,$data){
-	$query="SELECT u.user_id,u.user_name,u.full_name,u.user_paid,u.user_status FROM user_matching_binary_member mview left JOIN users u on mview.tree_point=u.user_id  WHERE mview.user_id='$user_id' order by mview.id ASC";
+	$query="SELECT u.id as user_id,u.user_name,u.name as full_name,u.user_paid,u.user_status FROM user_matching_binary_member mview left JOIN users u on mview.tree_point=u.id  WHERE mview.user_id='$user_id' order by mview.id ASC";
 	$datas = query_fetch_data($con,$query);
 	for($i=0;$i<2;$i++){
 		$user_id="0";
