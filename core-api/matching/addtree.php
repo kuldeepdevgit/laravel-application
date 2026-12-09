@@ -33,7 +33,7 @@ function call_matching_tree($con,$sponsor_name,$user_id,$position){
 	//return $arr;
 }
 function addmembertree($con,$sponsor_name,$user_id,$keyposition,$position){
-	$checkfirstsponsor=mysqli_num_rows(mysqli_query($con,"SELECT user_id from users where user_id='$sponsor_name' and $keyposition='0' and website_role='".website_role."' "));
+	$checkfirstsponsor=mysqli_num_rows(mysqli_query($con,"SELECT id as user_id from users where id='$sponsor_name' and $keyposition='0' "));
 	if($checkfirstsponsor==1){
 		$data_response = addtree($con,$sponsor_name,$user_id,$keyposition,$position);
 	} else {
@@ -57,7 +57,7 @@ function call_leftrightvalue($con,$sponsor_name,$user_id,$keyposition,$position)
 	}
 	$getusername=mysqli_fetch_assoc(mysqli_query($con,"SELECT $getkey as mydownlist FROM user_matching_binaryabtree WHERE  user_id='$sponsor_name'"));
 	$mydownlist = implode(",",array_unique(array_filter(explode(",",$getusername['mydownlist']))));
-	echo $querycommand="SELECT user_id from users where user_id in ($mydownlist) and position='$position' and $keyposition='0' and website_role='".website_role."' order by user_id ASC limit 1";
+	echo $querycommand="SELECT id as user_id from users where id in ($mydownlist) and position='$position' and $keyposition='0'  order by id ASC limit 1";
 	$command=mysqli_query($con,$querycommand);
 	if(mysqli_num_rows($command)>0){
 		$data_user = mysqli_fetch_assoc($command);
@@ -74,11 +74,11 @@ function addtree($con,$sponsor_name,$user_id,$keyposition,$position){
 	$command_run= mysqli_query($con,$query1);
 	if($command_run){
 		validation($con);
-		$commandrun2=mysqli_query($con,"Update users set a_match='1' where user_id='$user_id' and website_role='".website_role."'");
+		$commandrun2=mysqli_query($con,"Update users set a_match='1' where id='$user_id'");
 		if($commandrun2){
-			mysqli_query($con,"Update user_matching_binary_member set tree_point='$user_id' where position='$position' and user_id='$sponsor_name' and website_role='".website_role."'");
+			mysqli_query($con,"Update user_matching_binary_member set tree_point='$user_id' where position='$position' and user_id='$sponsor_name' ");
 			for($i=1;$i<=2;$i++){
-				mysqli_query($con,"Insert into  user_matching_binary_member set user_id='$user_id',position='$i',website_role='".website_role."'");
+				mysqli_query($con,"Insert into  user_matching_binary_member set user_id='$user_id',position='$i'");
 			}
 			$arr = array("error"=>"0","message"=>"Succesfully Placed");
 		}
