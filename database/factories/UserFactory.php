@@ -27,7 +27,7 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'sponsor_name' => fake()->name(),
-            'position' => 'left',
+            'position' => User::POSITION_LEFT,
             'user_role' => 'users',
             'email' => fake()->unique()->safeEmail(),
             'phone_number' => fake()->numerify('98########'),

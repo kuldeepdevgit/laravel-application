@@ -29,31 +29,31 @@ class AutoPoolPlacementTest extends TestCase
         $sponsor = User::factory()->create([
             'name' => 'Sponsor One',
             'user_name' => 'GSI8000001',
-            'position' => 'left',
+            'position' => 1,
             'sponsor_name' => null,
         ]);
         $left = User::factory()->create([
             'name' => 'Left Child',
             'user_name' => 'GSI8000002',
             'sponsor_name' => 'GSI8000001',
-            'position' => 'left',
+            'position' => 1,
         ]);
         $right = User::factory()->create([
             'name' => 'Right Child',
             'user_name' => 'GSI8000003',
             'sponsor_name' => 'GSI8000001',
-            'position' => 'right',
+            'position' => 2,
         ]);
         $laterLeft = User::factory()->create([
             'name' => 'Later Left',
             'user_name' => 'GSI8000004',
             'sponsor_name' => 'GSI8000001',
-            'position' => 'left',
+            'position' => 1,
         ]);
         $waiting = User::factory()->create([
             'user_name' => 'GSI8000005',
             'sponsor_name' => 'GSI8000001',
-            'position' => 'right',
+            'position' => 2,
         ]);
 
         $rightRow = UserPackageQualification::factory()->create([
@@ -177,12 +177,12 @@ class AutoPoolPlacementTest extends TestCase
         $sponsor = User::factory()->create([
             'user_name' => 'GSI8100001',
             'sponsor_name' => null,
-            'position' => 'left',
+            'position' => 1,
         ]);
         $direct = User::factory()->create([
             'user_name' => 'GSI8100002',
             'sponsor_name' => 'GSI8100001',
-            'position' => 'right',
+            'position' => 2,
         ]);
         $deeper = User::factory()->create([
             'user_name' => 'GSI8100003',
@@ -278,7 +278,7 @@ class AutoPoolPlacementTest extends TestCase
             'name' => 'Later Member',
             'user_name' => 'GSI8300002',
             'sponsor_name' => 'GSI8300001',
-            'position' => 'right',
+            'position' => 2,
         ]);
         $silver = Package::query()->where('package_name', 'SILVER PACKAGE')->firstOrFail();
 
@@ -380,17 +380,17 @@ class AutoPoolPlacementTest extends TestCase
         $sponsor = User::factory()->create([
             'user_name' => 'GSI8500001',
             'sponsor_name' => null,
-            'position' => 'left',
+            'position' => 1,
         ]);
         $left = User::factory()->create([
             'user_name' => 'GSI8500002',
             'sponsor_name' => 'GSI8500001',
-            'position' => 'left',
+            'position' => 1,
         ]);
         $right = User::factory()->create([
             'user_name' => 'GSI8500003',
             'sponsor_name' => 'GSI8500001',
-            'position' => 'right',
+            'position' => 2,
         ]);
         $silver = Package::query()->where('package_name', 'SILVER PACKAGE')->firstOrFail();
 
@@ -450,17 +450,17 @@ class AutoPoolPlacementTest extends TestCase
         $first = User::factory()->create([
             'user_name' => 'GSI8600002',
             'sponsor_name' => 'GSI8600001',
-            'position' => 'right',
+            'position' => 2,
         ]);
         $second = User::factory()->create([
             'user_name' => 'GSI8600003',
             'sponsor_name' => 'GSI8600001',
-            'position' => 'right',
+            'position' => 2,
         ]);
         $third = User::factory()->create([
             'user_name' => 'GSI8600004',
             'sponsor_name' => 'GSI8600001',
-            'position' => 'right',
+            'position' => 2,
         ]);
         $silver = Package::query()->where('package_name', 'SILVER PACKAGE')->firstOrFail();
 

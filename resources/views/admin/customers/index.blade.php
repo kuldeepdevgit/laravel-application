@@ -65,7 +65,7 @@
                                         <td>{{ $customer->email }}</td>
                                         <td>{{ $customer->phone_number ?: '—' }}</td>
                                         <td>{{ $customer->sponsor_name ?: '—' }}</td>
-                                        <td>{{ $customer->position ? ucfirst($customer->position) : '—' }}</td>
+                                        <td>{{ $customer->positionName() !== '' ? $customer->positionName() : '—' }}</td>
                                         <td>
                                             {{ match ($customer->user_role) {
                                                 'super_admin' => 'Super Admin',

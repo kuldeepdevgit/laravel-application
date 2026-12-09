@@ -91,7 +91,7 @@
                         @endif
                     </dd>
                     <dt class="col-sm-3">Position</dt>
-                    <dd class="col-sm-9">{{ $user->position ? ucfirst($user->position) : '' }}</dd>
+                    <dd class="col-sm-9">{{ $user->positionName() }}</dd>
                     <dt class="col-sm-3">Role</dt>
                     <dd class="col-sm-9">{{ $user->user_role }}</dd>
                     <dt class="col-sm-3">Status</dt>

@@ -91,7 +91,7 @@ class AuthController extends Controller
                     }
                 },
             ],
-            'position' => ['required', 'in:left,right'],
+            'position' => ['required', 'integer', 'in:'.User::POSITION_LEFT.','.User::POSITION_RIGHT],
             'name' => ['required', 'string', 'max:255'],
             'phone_number' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s()]{7,20}$/'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],

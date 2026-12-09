@@ -586,24 +586,24 @@ class DashboardTest extends TestCase
             'name' => 'Riley Shaw',
             'user_name' => 'GSI2000001',
             'sponsor_name' => 'GSI6185588',
-            'position' => 'left',
+            'position' => 1,
         ]);
         User::factory()->create([
             'name' => 'Mina Cole',
             'user_name' => 'GSI2000003',
             'sponsor_name' => 'Riley Shaw',
-            'position' => 'right',
+            'position' => 2,
         ]);
         User::factory()->create([
             'name' => 'Noah Patel',
             'user_name' => 'GSI2000002',
             'sponsor_name' => 'Avery Chen',
-            'position' => 'right',
+            'position' => 2,
         ]);
         User::factory()->create([
             'name' => 'Someone Else',
             'sponsor_name' => 'Other Sponsor',
-            'position' => 'left',
+            'position' => 1,
         ]);
 
         $this->actingAs($root)

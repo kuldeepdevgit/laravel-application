@@ -50,7 +50,7 @@ class AuthTest extends TestCase
         $this->from('/register')->post('/register', [
             'name' => 'Test User',
             'sponsor_name' => 'Nobody',
-            'position' => 'left',
+            'position' => 1,
             'phone_number' => '9876543210',
             'email' => 'avery@example.com',
             'password' => 'password1',
@@ -72,7 +72,7 @@ class AuthTest extends TestCase
         $this->post('/register', [
             'name' => 'Test User',
             'sponsor_name' => 'Jordan Lee',
-            'position' => 'left',
+            'position' => 1,
             'phone_number' => '9876543210',
             'email' => 'avery@example.com',
             'password' => 'password1',
@@ -82,7 +82,7 @@ class AuthTest extends TestCase
         $this->assertDatabaseHas('users', [
             'email' => 'avery@example.com',
             'sponsor_name' => 'Jordan Lee',
-            'position' => 'left',
+            'position' => 1,
             'phone_number' => '9876543210',
             'user_role' => 'users',
         ]);
@@ -109,7 +109,7 @@ class AuthTest extends TestCase
         $this->post('/register', [
             'name' => 'Second User',
             'sponsor_name' => 'gsi1000001',
-            'position' => 'right',
+            'position' => 2,
             'phone_number' => '9123456789',
             'email' => 'second@example.com',
             'password' => 'password1',
@@ -120,7 +120,7 @@ class AuthTest extends TestCase
         $this->assertDatabaseHas('users', [
             'email' => 'second@example.com',
             'sponsor_name' => 'gsi1000001',
-            'position' => 'right',
+            'position' => 2,
         ]);
         $this->assertMatchesRegularExpression('/^GS\d{6}$/', $secondName);
         $this->assertNotSame($userName, $secondName);
@@ -146,7 +146,7 @@ class AuthTest extends TestCase
         $this->post('/register', [
             'name' => 'Test User',
             'sponsor_name' => 'Jordan Lee',
-            'position' => 'left',
+            'position' => 1,
             'phone_number' => '9876543210',
             'email' => 'avery@example.com',
             'password' => 'password1',
@@ -160,7 +160,7 @@ class AuthTest extends TestCase
         $this->post('/register', [
             'name' => 'Second User',
             'sponsor_name' => $userName,
-            'position' => 'right',
+            'position' => 2,
             'phone_number' => '9123456789',
             'email' => 'second@example.com',
             'password' => 'password1',

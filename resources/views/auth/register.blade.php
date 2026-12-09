@@ -25,8 +25,8 @@
                     <label for="position">Position</label>
                     <select id="position" name="position" required>
                         <option value="" @selected(old('position') === null || old('position') === '')>Select position</option>
-                        <option value="left" @selected(old('position') === 'left')>Left</option>
-                        <option value="right" @selected(old('position') === 'right')>Right</option>
+                        <option value="1" @selected((string) old('position') === '1')>Left</option>
+                        <option value="2" @selected((string) old('position') === '2')>Right</option>
                     </select>
                     @error('position')
                         <p class="field-error">{{ $message }}</p>

@@ -74,7 +74,7 @@ class CustomerTest extends TestCase
             'email' => 'asha@example.com',
             'phone_number' => '9876543210',
             'sponsor_name' => 'Super Admin',
-            'position' => 'left',
+            'position' => 1,
             'user_paid' => User::PAID,
             'activation_date' => '2026-03-04',
         ]);
@@ -159,7 +159,7 @@ class CustomerTest extends TestCase
                 'email' => 'asha.patel@example.com',
                 'phone_number' => '9123456780',
                 'sponsor_name' => 'Super Admin',
-                'position' => 'right',
+                'position' => 2,
                 'address' => '12 Market Road',
                 'city' => 'Pune',
                 'state' => 'Maharashtra',
@@ -174,7 +174,7 @@ class CustomerTest extends TestCase
         $this->assertSame('Asha R. Patel', $member->name);
         $this->assertSame('asha.patel@example.com', $member->email);
         $this->assertSame('9123456780', $member->phone_number);
-        $this->assertSame('right', $member->position);
+        $this->assertSame(2, $member->position);
         $this->assertSame('12 Market Road', $member->address);
         $this->assertSame('Pune', $member->city);
         $this->assertSame('Maharashtra', $member->state);

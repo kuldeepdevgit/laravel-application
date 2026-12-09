@@ -73,8 +73,8 @@
                         <label class="form-label" for="position">Position</label>
                         <select class="form-select" id="position" name="position">
                             <option value="" @selected(old('position', $customer->position) === null || old('position', $customer->position) === '')>Not set</option>
-                            <option value="left" @selected(old('position', $customer->position) === 'left')>Left</option>
-                            <option value="right" @selected(old('position', $customer->position) === 'right')>Right</option>
+                            <option value="1" @selected((string) old('position', $customer->position) === '1')>Left</option>
+                            <option value="2" @selected((string) old('position', $customer->position) === '2')>Right</option>
                         </select>
                         @error('position')
                             <p class="text-danger small mb-0">{{ $message }}</p>

@@ -27,6 +27,10 @@ class User extends Authenticatable
 
     public const UNPAID = 'unpaid';
 
+    public const POSITION_LEFT = 1;
+
+    public const POSITION_RIGHT = 2;
+
     /**
      * Get the attributes that should be cast.
      *
@@ -38,6 +42,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'activation_date' => 'date',
             'is_franchise' => 'boolean',
+            'position' => 'integer',
             'password' => 'hashed',
         ];
     }
@@ -45,6 +50,15 @@ class User extends Authenticatable
     public function isPaid(): bool
     {
         return $this->user_paid === self::PAID;
+    }
+
+    public function positionName(): string
+    {
+        return match ((int) $this->position) {
+            self::POSITION_LEFT => 'Left',
+            self::POSITION_RIGHT => 'Right',
+            default => '',
+        };
     }
 
     public function isFranchise(): bool
@@ -350,7 +364,7 @@ class User extends Authenticatable
      *
      * @return Collection<int, static>
      */
-    public function legMembers(string $position, int $depth = self::DOWNLINE_DEPTH): Collection
+    public function legMembers(int $position, int $depth = self::DOWNLINE_DEPTH): Collection
     {
         $members = new Collection;
         /** @var array<int, true> $seen */
@@ -358,7 +372,7 @@ class User extends Authenticatable
         $keys = [];
 
         foreach ($this->directMembers() as $member) {
-            if ($member->position !== $position || isset($seen[(int) $member->getKey()])) {
+            if ((int) $member->position !== $position || isset($seen[(int) $member->getKey()])) {
                 continue;
             }
 
@@ -426,11 +440,17 @@ class User extends Authenticatable
         }
 
         foreach ($this->directMembers() as $member) {
-            if (! in_array($member->position, ['left', 'right'], true)) {
+            $childSide = match ((int) $member->position) {
+                self::POSITION_LEFT => 'left',
+                self::POSITION_RIGHT => 'right',
+                default => null,
+            };
+
+            if ($childSide === null) {
                 continue;
             }
 
-            $node[$member->position][] = $member->matchingNode($depth - 1, $member->position);
+            $node[$childSide][] = $member->matchingNode($depth - 1, $childSide);
         }
 
         return $node;

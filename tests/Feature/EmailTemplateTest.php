@@ -240,7 +240,7 @@ class EmailTemplateTest extends TestCase
         $this->post('/register', [
             'name' => 'Test User',
             'sponsor_name' => 'Jordan Lee',
-            'position' => 'left',
+            'position' => 1,
             'phone_number' => '9876543210',
             'email' => 'avery@example.com',
             'password' => 'password1',
@@ -283,7 +283,7 @@ class EmailTemplateTest extends TestCase
         $this->post('/register', [
             'name' => 'Test User',
             'sponsor_name' => 'Jordan Lee',
-            'position' => 'right',
+            'position' => 2,
             'phone_number' => '9876543210',
             'email' => 'avery@example.com',
             'password' => 'password1',
@@ -393,7 +393,7 @@ class EmailTemplateTest extends TestCase
         $this->post('/register', [
             'name' => 'Test User',
             'sponsor_name' => 'Jordan Lee',
-            'position' => 'left',
+            'position' => 1,
             'phone_number' => '9876543210',
             'email' => 'avery@example.com',
             'password' => 'password1',
