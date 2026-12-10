@@ -588,12 +588,16 @@ class DashboardTest extends TestCase
             'user_name' => 'GSI2000001',
             'sponsor_name' => 'GSI6185588',
             'position' => 1,
+            'user_paid' => User::UNPAID,
+            'activation_date' => null,
         ]);
         $mina = User::factory()->create([
             'name' => 'Mina Cole',
             'user_name' => 'GSI2000003',
             'sponsor_name' => 'Riley Shaw',
             'position' => 2,
+            'user_paid' => User::PAID,
+            'activation_date' => '2026-03-04',
         ]);
         $noah = User::factory()->create([
             'name' => 'Noah Patel',
@@ -634,7 +638,10 @@ class DashboardTest extends TestCase
             ->assertSee('Left Team')
             ->assertSee('placed on your left side')
             ->assertSee('Riley Shaw')
+            ->assertSee('Unpaid')
             ->assertSee('Mina Cole')
+            ->assertSee('Paid')
+            ->assertSee('Mar 4, 2026')
             ->assertDontSee('Noah Patel')
             ->assertDontSee('Priya Nair')
             ->assertDontSee('Left By Position')

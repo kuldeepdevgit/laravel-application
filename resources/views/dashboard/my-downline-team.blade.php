@@ -45,9 +45,11 @@
                         <td>{{ $member->phone_number ?: '—' }}</td>
                     @endif
                     <td>{{ $member->formattedSelfInvestment() }}</td>
-                    <td>—</td>
+                    <td>
+                        <span class="member-pill {{ $member->isPaid() ? 'is-active' : 'is-inactive' }}">{{ $member->isPaid() ? 'Paid' : 'Unpaid' }}</span>
+                    </td>
                     <td>{{ $member->created_at?->format('M j, Y') ?: '—' }}</td>
-                    <td>—</td>
+                    <td>{{ $member->activation_date?->format('M j, Y') ?: '—' }}</td>
                 </tr>
             @empty
                 <tr>
