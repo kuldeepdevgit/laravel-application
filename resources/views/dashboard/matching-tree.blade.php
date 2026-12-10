@@ -3,7 +3,7 @@
     class="matching-tree overflow-auto"
     data-user-id="{{ $user->getKey() }}"
     data-view-url="https://www.gsihomeshop.com/core-api/matching/user_matching_view_format.php"
-    data-update-url="https://www.gsihomeshop.com/dashboard/matching-tree"
+    data-update-url="https://www.gsihomeshop.com/core-api/matching/user_matching_get_counting.php"
 >
     <p class="text-secondary mb-0">Loading your team.</p>
 </div>
