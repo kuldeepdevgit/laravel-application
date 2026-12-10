@@ -20,7 +20,7 @@ if($current_hour > "04"){
 	//$limit = 50;
 	$limit = 10;
 }
-$limit = 10;
+$limit = 100;
 $current_time = "morning";
 
 
