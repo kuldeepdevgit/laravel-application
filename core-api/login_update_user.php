@@ -34,40 +34,11 @@ $qlogin_info="SELECT user_id,user_name,left_id,right_id,activation_date,website_
 $data = query_fetch_data($con,$qlogin_info);
 if($data){
 	for($i=0;$i<count($data);$i++){
-		/*
+		
 		 echo "<pre>";
 		print_r($data[$i]);
-		echo "</pre>"; */
+		echo "</pre>"; /**/
 		
-		$user_id = $data[$i]['user_id'];
-		$user_name = $data[$i]['user_name'];
-		$activation_date = $data[$i]['activation_date'];
-		$website_role = $data[$i]['website_role'];
-		if($current_time=="morning") {
-	
-			/* user_matching_counting($con,$user_id,"15");	
-			user_matching_daily_closing($con,$data[$i],$user_id,10,$bclosing_date,'normal');
-			if($website_role=="onlinehelpingworld") {
-				user_matching_daily_closing($con,$data[$i],$user_id,10,$bclosing_date,'gold_closing');
-			} */
-			
-		} else {
-			
-			
-		}
-		
-		if($website_role=="hypowergloble") {
-			user_matching_counting($con,$user_id,"15");	
-			user_matching_daily_closing($con,$data[$i],$user_id,10,$bclosing_date,'package_closing');
-		}
-		
-		
-		pay_ads_income_upline($con,$user_id,$website_role);
-		compoundingincome($con,$user_id,$website_role);
-		/* echo "<pre>";
-		print_r($data[$i]);
-		echo "</pre>"; */
-		update_login($con,$user_id,$next_login);
 		
 		 
 	}
