@@ -49,6 +49,7 @@
             @include('dashboard.my-downline-team', [
                 'emptyMessage' => $emptyMessage,
                 'showLevels' => $section === 'my-downline-team',
+                'showPhone' => $section === 'my-downline-team',
             ])
         </section>
     @elseif ($section === 'matching-tree')

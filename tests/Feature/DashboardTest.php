@@ -640,6 +640,7 @@ class DashboardTest extends TestCase
             ->assertDontSee('Left By Position')
             ->assertDontSee('Someone Else')
             ->assertDontSee('No members on your left team.')
+            ->assertDontSee('Phone Number')
             ->assertDontSee('Level 1')
             ->assertDontSee('Level 10')
             ->assertDontSee('across 10 levels');
@@ -654,6 +655,7 @@ class DashboardTest extends TestCase
             ->assertDontSee('Mina Cole')
             ->assertDontSee('Left By Position')
             ->assertDontSee('Someone Else')
+            ->assertDontSee('Phone Number')
             ->assertDontSee('Level 1')
             ->assertDontSee('Level 10')
             ->assertDontSee('across 10 levels');

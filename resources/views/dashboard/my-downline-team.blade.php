@@ -23,7 +23,9 @@
                 @endif
                 <th scope="col">Full Name</th>
                 <th scope="col">User Name</th>
-                <th scope="col">Phone Number</th>
+                @if ($showPhone ?? true)
+                    <th scope="col">Phone Number</th>
+                @endif
                 <th scope="col">Self Investment</th>
                 <th scope="col">Status</th>
                 <th scope="col">Join Date</th>
@@ -39,7 +41,9 @@
                     @endif
                     <td>{{ $member->name }}</td>
                     <td>{{ $member->user_name ?: '—' }}</td>
-                    <td>{{ $member->phone_number ?: '—' }}</td>
+                    @if ($showPhone ?? true)
+                        <td>{{ $member->phone_number ?: '—' }}</td>
+                    @endif
                     <td>{{ $member->formattedSelfInvestment() }}</td>
                     <td>—</td>
                     <td>{{ $member->created_at?->format('M j, Y') ?: '—' }}</td>
@@ -47,7 +51,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="{{ ($showLevels ?? true) ? 9 : 8 }}">{{ $emptyMessage ?? 'No members in your downline.' }}</td>
+                    <td colspan="{{ 7 + (($showLevels ?? true) ? 1 : 0) + (($showPhone ?? true) ? 1 : 0) }}">{{ $emptyMessage ?? 'No members in your downline.' }}</td>
                 </tr>
             @endforelse
         </tbody>
