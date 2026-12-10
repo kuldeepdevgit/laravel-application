@@ -13,7 +13,7 @@ mysqli_query($con,"update users set update_login='$next_login' where update_logi
 
 $current_hour = date("H");
 $current_time = "morning";
-$limit = 10;
+$limit = 100;
 if($current_hour > "04"){
 	$current_time = "evening";
 	
