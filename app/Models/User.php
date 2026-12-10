@@ -308,6 +308,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Daily matching closings recorded for this member.
+     *
+     * @return HasMany<UserMatchingDailyClosing, $this>
+     */
+    public function matchingDailyClosings(): HasMany
+    {
+        return $this->hasMany(UserMatchingDailyClosing::class);
+    }
+
+    /**
      * Members who joined directly under this account.
      *
      * @return Collection<int, static>

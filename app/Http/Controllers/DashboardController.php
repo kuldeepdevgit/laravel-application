@@ -68,7 +68,7 @@ class DashboardController extends Controller
             'matching-left-team' => ['Left Team', 'Members placed on your left side, and everyone under them.'],
             'matching-right-team' => ['Right Team', 'Members placed on your right side, and everyone under them.'],
             'matching-tree' => ['Tree', 'Your account is at the top. Each side shows the members placed there, through two more levels.'],
-            'matching-closing-history' => ['Closing History', 'Matching closings for your account will be listed here.'],
+            'matching-closing-history' => ['Closing History', 'Daily matching closings for your account are listed here.'],
             'fund-management' => ['Fund Management', 'Fund activity for your account will be listed here.'],
             'fund-request-usdt' => ['Fund Request (USDT)', 'Request a USDT fund transfer for your account.'],
             'fund-request-list' => ['Fund Request List', 'Your fund requests will be listed here.'],
@@ -162,6 +162,17 @@ class DashboardController extends Controller
                 ->orderBy('id')
                 ->get()
             : null;
+        $matchingClosings = $section === 'matching-closing-history'
+            ? $user->matchingDailyClosings()
+                ->active()
+                ->orderByDesc('matching_date')
+                ->orderByDesc('id')
+                ->paginate(15)
+                ->withQueryString()
+            : null;
+        $matchingIncomeTotal = $matchingClosings instanceof LengthAwarePaginator
+            ? round((float) $user->matchingDailyClosings()->active()->sum('total_income'), 2)
+            : null;
 
         return view('dashboard.section', [
             'heading' => $heading,
@@ -192,6 +203,8 @@ class DashboardController extends Controller
             'walletDebitTotal' => $walletDebitTotal,
             'qualification' => $qualification,
             'qualificationPackages' => $qualificationPackages,
+            'matchingClosings' => $matchingClosings,
+            'matchingIncomeTotal' => $matchingIncomeTotal,
         ]);
     }
 

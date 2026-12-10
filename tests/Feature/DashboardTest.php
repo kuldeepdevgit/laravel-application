@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Models\UserAutoPoolTree;
 use App\Models\UserMatchingBinaryAbTree;
+use App\Models\UserMatchingDailyClosing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -684,8 +685,73 @@ class DashboardTest extends TestCase
             ->get('/dashboard/matching-closing-history')
             ->assertOk()
             ->assertSee('Closing History')
-            ->assertSee('Matching closings for your account will be listed here.')
+            ->assertSee('Daily matching closings for your account are listed here.')
+            ->assertSee('No matching closings yet.')
+            ->assertSee('₹0.00')
             ->assertDontSee('https://gsihomeshop.com/css/stylestree.css', false);
+    }
+
+    public function test_matching_closing_history_lists_the_members_daily_closings(): void
+    {
+        $member = User::factory()->create();
+        $other = User::factory()->create();
+
+        UserMatchingDailyClosing::factory()->create([
+            'user_id' => $member->id,
+            'matching_date' => '2026-12-09',
+            'myteamleftpaidmember' => 30500,
+            'myteamrightpaidmember' => 0,
+            'carry_fard' => 30500,
+            'c_type' => UserMatchingDailyClosing::CARRY_LEFT,
+            'total_income' => 0,
+        ]);
+        UserMatchingDailyClosing::factory()->create([
+            'user_id' => $member->id,
+            'matching_date' => '2026-12-08',
+            'myteamleftpaidmember' => 1000,
+            'myteamrightpaidmember' => 2500,
+            'carry_fard' => 1500,
+            'c_type' => UserMatchingDailyClosing::CARRY_RIGHT,
+            'total_income' => 50,
+        ]);
+        UserMatchingDailyClosing::factory()->create([
+            'user_id' => $member->id,
+            'matching_date' => '2026-12-07',
+            'myteamleftpaidmember' => 10,
+            'myteamrightpaidmember' => 10,
+            'carry_fard' => 0,
+            'c_type' => UserMatchingDailyClosing::CARRY_NONE,
+            'total_income' => 5,
+            'deleted_at' => 1,
+        ]);
+        UserMatchingDailyClosing::factory()->create([
+            'user_id' => $other->id,
+            'matching_date' => '2026-12-06',
+            'myteamleftpaidmember' => 99999,
+            'total_income' => 800,
+        ]);
+
+        $this->actingAs($member)
+            ->get('/dashboard/matching-closing-history')
+            ->assertOk()
+            ->assertSee('Left Paid')
+            ->assertSee('Right Paid')
+            ->assertSee('Total Income')
+            ->assertSee('Carry Forward')
+            ->assertSee('Carry Side')
+            ->assertSeeInOrder(['Dec 9, 2026', 'Dec 8, 2026'])
+            ->assertSee('30,500.00')
+            ->assertSee('>Left</td>', false)
+            ->assertSee('1,000.00')
+            ->assertSee('2,500.00')
+            ->assertSee('1,500.00')
+            ->assertSee('₹50.00')
+            ->assertSee('>Right</td>', false)
+            ->assertSee('₹0.00')
+            ->assertDontSee('Dec 7, 2026')
+            ->assertDontSee('Dec 6, 2026')
+            ->assertDontSee('99,999.00')
+            ->assertDontSee('₹800.00');
     }
 
     public function test_update_wallet_address_shows_the_wallet_field(): void

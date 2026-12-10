@@ -58,6 +58,12 @@
             <p class="text-secondary">{{ $intro }}</p>
             @include('dashboard.matching-tree')
         </section>
+    @elseif ($section === 'matching-closing-history')
+        <section class="panel">
+            <h2>{{ $heading }}</h2>
+            <p class="text-secondary">{{ $intro }}</p>
+            @include('dashboard.matching-closing-history')
+        </section>
     @elseif ($section === 'qualification')
         <section class="panel">
             <h2>{{ $heading }}</h2>
