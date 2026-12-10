@@ -23,11 +23,10 @@ if($current_hour > "04"){
 $limit = 10;
 $current_time = "morning";
 
-$qlogin_info="SELECT user_id,user_name,left_id,right_id,activation_date,website_role,update_login,update_login + INTERVAL 1 MINUTE as next_login  FROM users WHERE user_paid='1' and (  website_role='xtreamfxtrading' ) HAVING next_login<'$next_login' order by update_login ASC limit $limit";
 
-$qlogin_info="SELECT user_id,user_name,left_id,right_id,activation_date,website_role,update_login,update_login + INTERVAL 1 MINUTE as next_login  FROM users WHERE user_paid='1' and ( website_role='excellentgrowth' or  website_role='buzzmania' or  website_role='etoros' or  website_role='excellentgrowthss'  or  website_role='hypowergloble' ) HAVING next_login<'$next_login' order by update_login ASC limit $limit";
 
-//$qlogin_info="SELECT user_id,user_name,left_id,right_id,activation_date,website_role,update_login,update_login + INTERVAL 1 MINUTE as next_login  FROM users WHERE user_paid='1' and user_id='80301' and (  website_role='mintart' ) "; 
+echo $qlogin_info="SELECT id as user_id,user_name,left_id,right_id,activation_date,update_login,update_login + INTERVAL 1 MINUTE as next_login  FROM users WHERE user_paid='1' HAVING next_login<'$next_login' order by update_login ASC limit $limit";
+
 
 
 
