@@ -14,7 +14,7 @@ try {
 		throw new Exception("User name is missing");
 	}
 	$user_id = $data['0']->user_id;
-	$user_info=query_fetch_data($con,"SELECT user_id,full_name,user_name from users where user_id='$user_id'");
+	$user_info=query_fetch_data($con,"SELECT user_id,name as full_name,user_name from users where id='$user_id'");
 	if(!$user_info){
 		throw new Exception("Invalid user name");
 	}
