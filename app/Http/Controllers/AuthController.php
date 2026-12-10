@@ -100,6 +100,7 @@ class AuthController extends Controller
 
         $data['user_name'] = User::generateUserName();
         $data['user_role'] = 'users';
+        $data['user_paid'] = User::UNPAID;
 
         $user = User::create($data);
 

@@ -23,9 +23,9 @@ class User extends Authenticatable
 
     public const DOWNLINE_DEPTH = 10;
 
-    public const PAID = 'paid';
+    public const PAID = 1;
 
-    public const UNPAID = 'unpaid';
+    public const UNPAID = 2;
 
     public const POSITION_LEFT = 1;
 
@@ -43,13 +43,14 @@ class User extends Authenticatable
             'activation_date' => 'date',
             'is_franchise' => 'boolean',
             'position' => 'integer',
+            'user_paid' => 'integer',
             'password' => 'hashed',
         ];
     }
 
     public function isPaid(): bool
     {
-        return $this->user_paid === self::PAID;
+        return (int) $this->user_paid === self::PAID;
     }
 
     public function positionName(): string
@@ -410,6 +411,59 @@ class User extends Authenticatable
         }
 
         return $members;
+    }
+
+    /**
+     * Members stored for one side in user_matching_binaryabtree.
+     * Left reads user_leftlist and right reads user_rightlist. Ids are stored as 1,2,3.
+     *
+     * @return Collection<int, static>
+     */
+    public function binaryTeamMembers(int $position): Collection
+    {
+        $column = match ($position) {
+            self::POSITION_LEFT => 'user_leftlist',
+            self::POSITION_RIGHT => 'user_rightlist',
+            default => null,
+        };
+
+        if ($column === null) {
+            return new Collection;
+        }
+
+        $team = UserMatchingBinaryAbTree::query()
+            ->where('user_id', $this->getKey())
+            ->first();
+
+        if (! $team instanceof UserMatchingBinaryAbTree) {
+            return new Collection;
+        }
+
+        $ids = $team->memberIds($column);
+
+        if ($ids === []) {
+            return new Collection;
+        }
+
+        $members = static::query()
+            ->withSum(['orders as self_investment' => function (Builder $query): void {
+                $query->whereIn('status', Order::BV_STATUSES);
+            }], 'total_bv')
+            ->whereIn('id', $ids)
+            ->get()
+            ->keyBy(fn (self $member): int => (int) $member->getKey());
+
+        $ordered = new Collection;
+
+        foreach ($ids as $id) {
+            $member = $members->get($id);
+
+            if ($member instanceof self) {
+                $ordered->push($member);
+            }
+        }
+
+        return $ordered;
     }
 
     /**

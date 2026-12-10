@@ -107,8 +107,8 @@ class DashboardController extends Controller
         $members = match ($section) {
             'my-team' => $user->directMembers(),
             'my-downline-team' => $user->downlineMembers(),
-            'matching-left-team' => $user->legMembers(User::POSITION_LEFT),
-            'matching-right-team' => $user->legMembers(User::POSITION_RIGHT),
+            'matching-left-team' => $user->binaryTeamMembers(User::POSITION_LEFT),
+            'matching-right-team' => $user->binaryTeamMembers(User::POSITION_RIGHT),
             default => null,
         };
         $franchiseRows = $section === 'franchise-income-history'

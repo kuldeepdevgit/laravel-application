@@ -9,6 +9,7 @@ use App\Models\Package;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\UserAutoPoolTree;
+use App\Models\UserMatchingBinaryAbTree;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -582,28 +583,49 @@ class DashboardTest extends TestCase
             'name' => 'Avery Chen',
             'user_name' => 'GSI6185588',
         ]);
-        User::factory()->create([
+        $riley = User::factory()->create([
             'name' => 'Riley Shaw',
             'user_name' => 'GSI2000001',
             'sponsor_name' => 'GSI6185588',
             'position' => 1,
         ]);
-        User::factory()->create([
+        $mina = User::factory()->create([
             'name' => 'Mina Cole',
             'user_name' => 'GSI2000003',
             'sponsor_name' => 'Riley Shaw',
             'position' => 2,
         ]);
-        User::factory()->create([
+        $noah = User::factory()->create([
             'name' => 'Noah Patel',
             'user_name' => 'GSI2000002',
             'sponsor_name' => 'Avery Chen',
             'position' => 2,
         ]);
+        $listedOnRight = User::factory()->create([
+            'name' => 'Priya Nair',
+            'user_name' => 'GSI2000004',
+            'sponsor_name' => 'Other Sponsor',
+            'position' => 1,
+        ]);
+        User::factory()->create([
+            'name' => 'Left By Position',
+            'user_name' => 'GSI2000005',
+            'sponsor_name' => 'Avery Chen',
+            'position' => 1,
+        ]);
         User::factory()->create([
             'name' => 'Someone Else',
             'sponsor_name' => 'Other Sponsor',
             'position' => 1,
+        ]);
+        UserMatchingBinaryAbTree::factory()->create([
+            'user_id' => $root->id,
+            'user_leftlist' => $riley->id.', '.$mina->id,
+            'user_rightlist' => $noah->id.','.$listedOnRight->id,
+        ]);
+        UserMatchingBinaryAbTree::factory()->create([
+            'user_leftlist' => (string) $root->id,
+            'user_rightlist' => (string) $root->id,
         ]);
 
         $this->actingAs($root)
@@ -614,6 +636,8 @@ class DashboardTest extends TestCase
             ->assertSee('Riley Shaw')
             ->assertSee('Mina Cole')
             ->assertDontSee('Noah Patel')
+            ->assertDontSee('Priya Nair')
+            ->assertDontSee('Left By Position')
             ->assertDontSee('Someone Else')
             ->assertDontSee('No members on your left team.')
             ->assertDontSee('Level 1')
@@ -625,8 +649,11 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Right Team')
             ->assertSee('Noah Patel')
+            ->assertSee('Priya Nair')
             ->assertDontSee('Riley Shaw')
             ->assertDontSee('Mina Cole')
+            ->assertDontSee('Left By Position')
+            ->assertDontSee('Someone Else')
             ->assertDontSee('Level 1')
             ->assertDontSee('Level 10')
             ->assertDontSee('across 10 levels');
