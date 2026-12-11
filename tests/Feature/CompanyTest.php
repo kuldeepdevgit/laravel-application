@@ -210,6 +210,7 @@ class CompanyTest extends TestCase
             ->assertSee('Ecommerce')
             ->assertSee('AI')
             ->assertSee('Bootstrap')
+            ->assertSee('Investment')
             ->assertSee('value="GSI"', false)
             ->assertSee('Current logo')
             ->assertSee('Crop logo');
@@ -410,6 +411,32 @@ class CompanyTest extends TestCase
             ->assertOk()
             ->assertSee('Introducing AI Design Tool')
             ->assertDontSee('Aero Quiet Headphones');
+    }
+
+    public function test_the_company_form_lists_the_investment_template(): void
+    {
+        $user = User::factory()->superAdmin()->create();
+
+        $this->actingAs($user)
+            ->get('/admin/companies/create')
+            ->assertOk()
+            ->assertSee('Template')
+            ->assertSee('Investment');
+
+        $this->actingAs($user)
+            ->post('/admin/companies', [
+                'name' => 'Leverage Biz',
+                'website_role' => 'Member',
+                'shortcode' => 'LVB',
+                'template_id' => $this->templateId('investment'),
+                'is_active' => '1',
+            ])
+            ->assertRedirect('/admin/companies');
+
+        $company = Company::query()->where('shortcode', 'LVB')->first();
+
+        $this->assertNotNull($company);
+        $this->assertSame('investment', $company->template()->value('key'));
     }
 
     public function test_a_company_needs_a_template_from_the_list(): void
