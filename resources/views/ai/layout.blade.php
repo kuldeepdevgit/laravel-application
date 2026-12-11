@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Keel — AI design tool')</title>
-    <link rel="icon" href="{{ asset('images/green-smart-india.png') }}">
+    <link rel="icon" href="{{ $siteLogo ?? asset('images/green-smart-india.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-nav">
         <div class="container nav-row">
-            <a class="brand" href="{{ route('home') }}" aria-label="Green Smart India E Services">
+            <a class="brand" href="{{ route('home') }}" aria-label="{{ $siteName ?? 'Green Smart India E Services' }}">
                 @include('partials.logo', ['class' => 'brand-logo', 'size' => 58])
             </a>
             <nav class="nav-links" aria-label="Primary">

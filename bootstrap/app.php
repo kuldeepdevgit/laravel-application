@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\RedirectSuperAdmin;
+use App\Http\Middleware\ShareSiteCompany;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [
+            ShareSiteCompany::class,
+        ]);
         $middleware->alias([
             'super-admin' => EnsureSuperAdmin::class,
             'member' => RedirectSuperAdmin::class,

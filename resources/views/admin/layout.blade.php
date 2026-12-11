@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Admin')</title>
-    <link rel="icon" href="{{ asset('images/green-smart-india.png') }}">
+    <link rel="icon" href="{{ $siteLogo ?? asset('images/green-smart-india.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
                         <i class="bi bi-list"></i>
                     </button>
                     <a class="dash-mark d-lg-none" href="{{ route('admin.dashboard') }}">
-                        <img src="{{ asset('images/green-smart-india.png') }}" alt="Green Smart India">
+                        <img src="{{ $siteLogo ?? asset('images/green-smart-india.png') }}" alt="{{ $siteName ?? 'Green Smart India E Services' }}">
                     </a>
                     <h1>@yield('heading', 'Admin')</h1>
                 </div>

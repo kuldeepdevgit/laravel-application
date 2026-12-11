@@ -1,6 +1,6 @@
 <nav class="dash-nav" aria-label="Admin">
     <a class="dash-brand" href="{{ route('admin.dashboard') }}">
-        <img src="{{ asset('images/green-smart-india.png') }}" alt="Green Smart India E Services" width="220" height="220">
+        <img src="{{ $siteLogo ?? asset('images/green-smart-india.png') }}" alt="{{ $siteName ?? 'Green Smart India E Services' }}" width="220" height="220">
     </a>
     <p class="admin-role">Super Admin</p>
     <a class="dash-item @if (request()->routeIs('admin.dashboard')) is-active @endif" href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>

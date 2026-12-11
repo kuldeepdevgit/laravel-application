@@ -6,6 +6,7 @@ use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class Company extends Model
@@ -72,24 +73,33 @@ class Company extends Model
         return is_string($key) && $key !== '' ? $key : null;
     }
 
-    public static function forHost(?string $host): ?self
+    public static function forWebsite(?string $host): ?self
     {
         $needle = static::normalizeHost($host);
 
-        if ($needle === '') {
+        if ($needle === '' || ! Schema::hasTable('companies')) {
             return null;
         }
 
         return static::query()
             ->where('is_active', true)
             ->whereNotNull('website')
-            ->whereNotNull('template_id')
-            ->with('template')
             ->orderBy('id')
             ->get()
             ->first(function (Company $company) use ($needle): bool {
                 return static::normalizeHost($company->website) === $needle;
             });
+    }
+
+    public static function forHost(?string $host): ?self
+    {
+        $company = static::forWebsite($host);
+
+        if ($company === null || $company->template_id === null) {
+            return null;
+        }
+
+        return $company->load('template');
     }
 
     public static function normalizeHost(?string $value): string

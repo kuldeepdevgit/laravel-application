@@ -91,6 +91,14 @@ img { max-width: 100%; }
     font-weight: 800;
 }
 
+.brand .brand-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: white;
+}
+
 .word em {
     font-style: normal;
     color: var(--teal);

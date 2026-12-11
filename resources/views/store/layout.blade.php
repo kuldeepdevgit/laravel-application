@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Northbay — Everyday marketplace')</title>
-    <link rel="icon" href="{{ asset('images/green-smart-india.png') }}">
+    <link rel="icon" href="{{ $siteLogo ?? asset('images/green-smart-india.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
                 <button class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#deptDrawer" aria-label="Open menu">
                     <i class="bi bi-list"></i>
                 </button>
-                <a class="brand" href="{{ route('home') }}" aria-label="Green Smart India E Services">
+                <a class="brand" href="{{ route('home') }}" aria-label="{{ $siteName ?? 'Green Smart India E Services' }}">
                     @include('partials.logo', ['class' => 'brand-logo', 'size' => 64])
                 </a>
                 <form class="search-bar" action="{{ route('shop') }}" method="GET" role="search">
