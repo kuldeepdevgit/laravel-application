@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
+use App\Models\Template;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -18,6 +19,7 @@ class CompanyTest extends TestCase
         parent::setUp();
 
         Storage::fake('public');
+        Storage::fake('uploads');
     }
 
     public function test_guests_are_sent_to_login(): void
@@ -63,6 +65,7 @@ class CompanyTest extends TestCase
                 'website' => 'https://northwind.test',
                 'website_role' => 'Member',
                 'shortcode' => 'gsi',
+                'template_id' => $this->templateId(),
                 'is_active' => '1',
                 'logo' => UploadedFile::fake()->image('logo.jpg', 900, 600),
             ])
@@ -80,8 +83,11 @@ class CompanyTest extends TestCase
         $this->assertSame('https://northwind.test', $company->website);
         $this->assertSame('Member', $company->website_role);
         $this->assertSame('GSI', $company->shortcode);
+        $this->assertSame($this->templateId(), $company->template_id);
         $this->assertTrue($company->is_active);
-        Storage::disk('public')->assertExists($company->logo);
+        $this->assertMatchesRegularExpression('#^uploads/logo/.+\.jpg$#', (string) $company->logo);
+        Storage::disk('uploads')->assertExists(substr((string) $company->logo, strlen('uploads/')));
+        $this->assertSame(asset($company->logo), $company->logoUrl());
 
         $this->actingAs($user)
             ->get('/admin/companies')
@@ -92,6 +98,7 @@ class CompanyTest extends TestCase
             ->assertSee('9876543210')
             ->assertSee('GSI')
             ->assertSee('Member')
+            ->assertSee('Ecommerce')
             ->assertSee('Active');
     }
 
@@ -109,6 +116,7 @@ class CompanyTest extends TestCase
                 'website' => '',
                 'website_role' => 'Partner',
                 'shortcode' => 'CTS',
+                'template_id' => $this->templateId('ai'),
                 'is_active' => '0',
             ])
             ->assertRedirect('/admin/companies')
@@ -122,6 +130,7 @@ class CompanyTest extends TestCase
         $this->assertNull($company->logo);
         $this->assertSame('Partner', $company->website_role);
         $this->assertSame('CTS', $company->shortcode);
+        $this->assertSame($this->templateId('ai'), $company->template_id);
         $this->assertFalse($company->is_active);
     }
 
@@ -197,6 +206,10 @@ class CompanyTest extends TestCase
             ->assertSee('value="Northwind Traders"', false)
             ->assertSee('Website role')
             ->assertSee('Shortcode')
+            ->assertSee('Template')
+            ->assertSee('Ecommerce')
+            ->assertSee('AI')
+            ->assertSee('Bootstrap')
             ->assertSee('value="GSI"', false)
             ->assertSee('Current logo')
             ->assertSee('Crop logo');
@@ -211,6 +224,7 @@ class CompanyTest extends TestCase
                 'website' => 'https://goods.northwind.test',
                 'website_role' => 'Distributor',
                 'shortcode' => 'nwg',
+                'template_id' => $this->templateId('bootstrap'),
                 'is_active' => '0',
                 'logo' => UploadedFile::fake()->image('logo.png', 700, 700),
             ])
@@ -228,10 +242,12 @@ class CompanyTest extends TestCase
         $this->assertSame('https://goods.northwind.test', $company->website);
         $this->assertSame('Distributor', $company->website_role);
         $this->assertSame('NWG', $company->shortcode);
+        $this->assertSame($this->templateId('bootstrap'), $company->template_id);
         $this->assertFalse($company->is_active);
         $this->assertNotSame('companies/old.jpg', $company->logo);
+        $this->assertMatchesRegularExpression('#^uploads/logo/.+\.png$#', (string) $company->logo);
         Storage::disk('public')->assertMissing('companies/old.jpg');
-        Storage::disk('public')->assertExists($company->logo);
+        Storage::disk('uploads')->assertExists(substr((string) $company->logo, strlen('uploads/')));
     }
 
     public function test_editing_can_keep_the_current_logo(): void
@@ -253,6 +269,7 @@ class CompanyTest extends TestCase
                 'website' => '',
                 'website_role' => 'Member',
                 'shortcode' => 'CTS',
+                'template_id' => $this->templateId(),
                 'is_active' => '1',
             ])
             ->assertRedirect('/admin/companies');
@@ -282,6 +299,19 @@ class CompanyTest extends TestCase
 
         $this->assertModelMissing($company);
         Storage::disk('public')->assertMissing('companies/gone.jpg');
+
+        Storage::disk('uploads')->put('logo/live.png', 'live-logo');
+        $uploaded = Company::factory()->create([
+            'name' => 'Uploaded Co',
+            'logo' => 'uploads/logo/live.png',
+        ]);
+
+        $this->actingAs($user)
+            ->delete('/admin/companies/'.$uploaded->id)
+            ->assertRedirect('/admin/companies');
+
+        $this->assertModelMissing($uploaded);
+        Storage::disk('uploads')->assertMissing('logo/live.png');
     }
 
     public function test_search_filters_companies_by_name_or_email(): void
@@ -345,5 +375,64 @@ class CompanyTest extends TestCase
             ->assertSessionHasErrors('shortcode');
 
         $this->assertSame(1, Company::query()->count());
+    }
+
+    public function test_each_company_can_use_a_different_template(): void
+    {
+        $shop = Company::factory()->create([
+            'name' => 'Northwind Traders',
+            'slug' => 'northwind',
+            'template_id' => $this->templateId(),
+            'is_active' => true,
+        ]);
+        $studio = Company::factory()->create([
+            'name' => 'Contoso Studio',
+            'slug' => 'contoso',
+            'template_id' => $this->templateId('ai'),
+            'is_active' => true,
+        ]);
+        $user = User::factory()->superAdmin()->create();
+
+        $this->actingAs($user)
+            ->get('/admin/companies')
+            ->assertOk()
+            ->assertSee('Ecommerce')
+            ->assertSee('AI')
+            ->assertSee(route('home', ['company' => 'northwind']), false)
+            ->assertSee(route('home', ['company' => 'contoso']), false);
+
+        $this->get('/?company='.$shop->slug)
+            ->assertOk()
+            ->assertSee('Aero Quiet Headphones')
+            ->assertDontSee('Introducing AI Design Tool');
+
+        $this->get('/?company='.$studio->slug)
+            ->assertOk()
+            ->assertSee('Introducing AI Design Tool')
+            ->assertDontSee('Aero Quiet Headphones');
+    }
+
+    public function test_a_company_needs_a_template_from_the_list(): void
+    {
+        $user = User::factory()->superAdmin()->create();
+
+        $this->actingAs($user)
+            ->from('/admin/companies/create')
+            ->post('/admin/companies', [
+                'name' => 'Northwind',
+                'website_role' => 'Member',
+                'shortcode' => 'GSI',
+                'template_id' => 9999,
+                'is_active' => '1',
+            ])
+            ->assertRedirect('/admin/companies/create')
+            ->assertSessionHasErrors('template_id');
+
+        $this->assertSame(0, Company::query()->count());
+    }
+
+    private function templateId(string $key = 'ecommerce'): int
+    {
+        return (int) Template::query()->where('key', $key)->value('id');
     }
 }

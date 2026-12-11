@@ -61,7 +61,13 @@
                                     @if ($identity !== '')
                                         <p class="company-contact">{{ $identity }}</p>
                                     @endif
+                                    @if ($company->template)
+                                        <p class="company-contact">{{ $company->template->name }}</p>
+                                    @endif
                                     <div class="cat-card-actions">
+                                        @if ($company->template)
+                                            <a class="btn cat-action" href="{{ route('home', ['company' => $company->slug]) }}">Preview</a>
+                                        @endif
                                         <a class="btn cat-action" href="{{ route('admin.companies.edit', $company) }}">Edit</a>
                                         <button
                                             class="btn cat-action cat-action-delete"

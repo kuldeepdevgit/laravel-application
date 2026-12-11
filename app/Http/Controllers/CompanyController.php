@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Company;
+use App\Models\Template;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -27,6 +29,7 @@ class CompanyController extends Controller
                         ->orWhere('shortcode', 'like', $like);
                 });
             })
+            ->with('template')
             ->orderBy('name')
             ->paginate(12)
             ->withQueryString();
@@ -42,6 +45,7 @@ class CompanyController extends Controller
     {
         return view('admin.companies.form', [
             'company' => new Company(['is_active' => true]),
+            'templates' => $this->templates(),
         ]);
     }
 
@@ -51,7 +55,7 @@ class CompanyController extends Controller
         $data['slug'] = $this->uniqueSlug($data['name']);
 
         if ($request->hasFile('logo')) {
-            $data['logo'] = $request->file('logo')->store('companies', 'public');
+            $data['logo'] = $this->storeLogo($request->file('logo'));
         }
 
         Company::query()->create($data);
@@ -65,6 +69,7 @@ class CompanyController extends Controller
     {
         return view('admin.companies.form', [
             'company' => $company,
+            'templates' => $this->templates(),
         ]);
     }
 
@@ -75,11 +80,11 @@ class CompanyController extends Controller
 
         if ($request->hasFile('logo')) {
             $previous = $company->logo;
-            $data['logo'] = $request->file('logo')->store('companies', 'public');
+            $data['logo'] = $this->storeLogo($request->file('logo'));
             $company->update($data);
 
             if (filled($previous)) {
-                Storage::disk('public')->delete($previous);
+                $company->deleteLogo($previous);
             }
         } else {
             $company->update($data);
@@ -100,7 +105,7 @@ class CompanyController extends Controller
     }
 
     /**
-     * @return array{name: string, description: ?string, email: ?string, phone: ?string, address: ?string, website: ?string, website_role: string, shortcode: string, is_active: bool}
+     * @return array{name: string, description: ?string, email: ?string, phone: ?string, address: ?string, website: ?string, website_role: string, shortcode: string, template_id: int, is_active: bool}
      */
     private function validated(Request $request, ?Company $company = null): array
     {
@@ -130,6 +135,7 @@ class CompanyController extends Controller
                 'regex:/^[A-Z][A-Z0-9]{1,9}$/',
                 Rule::unique('companies', 'shortcode')->ignore($company?->id),
             ],
+            'template_id' => ['required', 'integer', Rule::exists('templates', 'id')],
             'is_active' => ['required', Rule::in(['0', '1'])],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ], [
@@ -139,6 +145,8 @@ class CompanyController extends Controller
             'shortcode.required' => 'Enter a shortcode.',
             'shortcode.regex' => 'Use 2 to 10 letters and numbers, starting with a letter.',
             'shortcode.unique' => 'This shortcode is already used.',
+            'template_id.required' => 'Choose a template.',
+            'template_id.exists' => 'Choose a template from the list.',
             'logo.image' => 'Upload a JPG, PNG, or WebP image.',
             'logo.mimes' => 'Upload a JPG, PNG, or WebP image.',
             'logo.max' => 'The logo must be 4 MB or smaller.',
@@ -153,8 +161,24 @@ class CompanyController extends Controller
             'website' => $request->filled('website') ? $data['website'] : null,
             'website_role' => $data['website_role'],
             'shortcode' => $data['shortcode'],
+            'template_id' => (int) $data['template_id'],
             'is_active' => $request->boolean('is_active'),
         ];
+    }
+
+    /**
+     * @return Collection<int, Template>
+     */
+    private function templates(): Collection
+    {
+        return Template::query()->orderBy('name')->get();
+    }
+
+    private function storeLogo(UploadedFile $file): string
+    {
+        $path = $file->store('logo', 'uploads');
+
+        return 'uploads/'.$path;
     }
 
     private function uniqueSlug(string $name, ?Company $ignore = null): string

@@ -11,6 +11,7 @@
 @section('content')
     @php
         $active = (string) old('is_active', $company->exists ? ($company->is_active ? '1' : '0') : '1');
+        $selectedTemplate = (string) old('template_id', $company->template_id ?? $templates->firstWhere('is_active', true)?->id ?? $templates->first()?->id);
     @endphp
 
     <div class="cat-page">
@@ -89,6 +90,19 @@
                     <input class="form-control" id="shortcode" name="shortcode" type="text" value="{{ old('shortcode', $company->shortcode) }}" maxlength="10" required autocapitalize="characters" autocomplete="off" spellcheck="false">
                     <p class="form-text mb-0">2 to 10 letters and numbers. The first active company supplies this code at signup, then a random 6-digit number is added, such as GS787656.</p>
                     @error('shortcode')
+                        <p class="text-danger small mb-0">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="template_id">Template</label>
+                    <select class="form-select" id="template_id" name="template_id" required>
+                        @foreach ($templates as $template)
+                            <option value="{{ $template->id }}" @selected($selectedTemplate === (string) $template->id)>{{ $template->name }}</option>
+                        @endforeach
+                    </select>
+                    <p class="form-text mb-0">Each company can use a different public home page.</p>
+                    @error('template_id')
                         <p class="text-danger small mb-0">{{ $message }}</p>
                     @enderror
                 </div>
