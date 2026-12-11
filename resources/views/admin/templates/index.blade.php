@@ -10,27 +10,75 @@
             <p class="cat-note" role="status">{{ session('status') }}</p>
         @endif
 
-        <section class="panel">
-            <h2>Templates</h2>
-            <p class="text-secondary">The active template is the public home page when a company does not choose its own.</p>
-            <div class="list-group">
-                @foreach ($templates as $template)
-                    <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
-                        <div>
-                            <strong>{{ $template->name }}</strong>
-                            <div class="small text-secondary">{{ $template->key }}</div>
-                        </div>
-                        @if ($template->is_active)
-                            <span class="cat-pill is-live">Active</span>
-                        @else
-                            <form method="POST" action="{{ route('admin.templates.update', $template) }}">
-                                @csrf
-                                @method('PATCH')
-                                <button class="btn dash-btn btn-sm" type="submit">Make active</button>
-                            </form>
-                        @endif
-                    </div>
-                @endforeach
+        <section class="panel tpl-panel">
+            <div class="tpl-head">
+                <div class="tpl-title">
+                    <h2>Templates</h2>
+                    <span class="tpl-count">{{ $templates->count() }} {{ \Illuminate\Support\Str::plural('template', $templates->count()) }}</span>
+                </div>
+                <p>The active template is the public home page when a company does not choose its own.</p>
+            </div>
+
+            <div class="tpl-scroll">
+                <table class="tpl-table">
+                    <thead>
+                        <tr>
+                            <th class="tpl-num" scope="col">#</th>
+                            <th scope="col">Template</th>
+                            <th class="tpl-key-cell" scope="col">Key</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($templates as $template)
+                            @php
+                                $icon = match ($template->key) {
+                                    'ecommerce' => 'bi-bag',
+                                    'ai' => 'bi-stars',
+                                    'bootstrap' => 'bi-bootstrap',
+                                    'investment' => 'bi-graph-up-arrow',
+                                    default => 'bi-layout-text-window-reverse',
+                                };
+                            @endphp
+                            <tr @class(['is-live' => $template->is_active])>
+                                <td class="tpl-num">{{ $loop->iteration }}</td>
+                                <td>
+                                    <div class="tpl-name">
+                                        <span class="tpl-mark" aria-hidden="true"><i class="bi {{ $icon }}"></i></span>
+                                        <span class="tpl-identity">
+                                            <strong>{{ $template->name }}</strong>
+                                            <code class="tpl-key tpl-key-sub">{{ $template->key }}</code>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="tpl-key-cell"><code class="tpl-key">{{ $template->key }}</code></td>
+                                <td>
+                                    @if ($template->is_active)
+                                        <span class="tpl-status is-live">Active</span>
+                                    @else
+                                        <span class="tpl-status">Inactive</span>
+                                    @endif
+                                </td>
+                                <td class="tpl-action">
+                                    @if ($template->is_active)
+                                        <span class="tpl-current">Public home</span>
+                                    @else
+                                        <form method="POST" action="{{ route('admin.templates.update', $template) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button class="btn dash-btn btn-sm" type="submit">Make active</button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td class="tpl-empty" colspan="5">No templates yet.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </section>
     </div>

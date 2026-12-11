@@ -1445,3 +1445,251 @@ a.pool-seat-name:hover {
     font-weight: 700;
 }
 
+.tpl-head {
+    margin-bottom: 1rem;
+}
+
+.tpl-title {
+    align-items: center;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: space-between;
+    margin-bottom: 0.25rem;
+}
+
+.tpl-head h2 {
+    margin: 0;
+}
+
+.tpl-head p {
+    color: #6b645b;
+    margin: 0;
+    max-width: 40rem;
+}
+
+.tpl-count {
+    background: #f7f4ee;
+    border-radius: 999px;
+    color: #6b645b;
+    flex: 0 0 auto;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.35rem 0.7rem;
+    text-transform: uppercase;
+}
+
+.tpl-scroll {
+    border: 1px solid #e6e0d6;
+    border-radius: 0.85rem;
+    overflow: auto;
+}
+
+.tpl-table {
+    border-collapse: collapse;
+    color: var(--dash-ink);
+    margin: 0;
+    min-width: 36rem;
+    width: 100%;
+}
+
+.tpl-table th {
+    background: #f7f4ee;
+    border-bottom: 1px solid #e6e0d6;
+    color: #6b645b;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 0.72rem 0.95rem;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.tpl-table td {
+    border-bottom: 1px solid #efeae2;
+    padding: 0.8rem 0.95rem;
+    vertical-align: middle;
+}
+
+.tpl-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.tpl-table tbody tr:hover td {
+    background: #fbfaf7;
+}
+
+.tpl-table tbody tr.is-live td {
+    background: #f3faf5;
+}
+
+.tpl-table tbody tr.is-live:hover td {
+    background: #eaf6ee;
+}
+
+.tpl-table th:last-child,
+.tpl-table td.tpl-action {
+    text-align: right;
+    width: 9.5rem;
+}
+
+.tpl-num {
+    color: #8d8478;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    width: 3rem;
+}
+
+.tpl-name {
+    align-items: center;
+    display: flex;
+    gap: 0.7rem;
+}
+
+.tpl-name strong {
+    font-size: 1rem;
+}
+
+.tpl-mark {
+    align-items: center;
+    background: #f4f1ea;
+    border-radius: 0.65rem;
+    color: var(--dash-ink);
+    display: inline-flex;
+    flex: 0 0 auto;
+    font-size: 1rem;
+    height: 2.25rem;
+    justify-content: center;
+    width: 2.25rem;
+}
+
+.tpl-table tr.is-live .tpl-mark {
+    background: #e7f6ec;
+    color: #1b7a34;
+}
+
+.tpl-identity {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tpl-key {
+    background: #f4f1ea;
+    border-radius: 0.4rem;
+    color: #6b645b;
+    font-size: 0.82rem;
+    padding: 0.18rem 0.45rem;
+}
+
+.tpl-key-sub {
+    display: none;
+    margin-top: 0.2rem;
+    width: fit-content;
+}
+
+.tpl-status {
+    background: #f4f1ea;
+    border-radius: 999px;
+    color: #6b645b;
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 0.28rem 0.62rem;
+    text-transform: uppercase;
+}
+
+.tpl-status.is-live {
+    background: #e7f6ec;
+    color: #1b7a34;
+}
+
+.tpl-current {
+    color: #1b7a34;
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tpl-action form {
+    display: inline;
+    margin: 0;
+}
+
+.tpl-action .btn {
+    white-space: nowrap;
+}
+
+.tpl-empty {
+    color: #6b645b;
+    text-align: center;
+}
+
+@media (max-width: 720px) {
+    .tpl-table,
+    .tpl-table tbody {
+        display: block;
+        min-width: 0;
+    }
+
+    .tpl-table thead,
+    .tpl-table .tpl-num,
+    .tpl-table .tpl-key-cell {
+        display: none;
+    }
+
+    .tpl-key-sub {
+        display: inline-block;
+    }
+
+    .tpl-table tr {
+        align-items: center;
+        border-bottom: 1px solid #efeae2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem 0.65rem;
+        padding: 0.8rem 0.85rem;
+    }
+
+    .tpl-table tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .tpl-table td {
+        background: transparent;
+        border: 0;
+        display: block;
+        padding: 0;
+        width: auto;
+    }
+
+    .tpl-table td:nth-child(2) {
+        flex: 1 1 100%;
+    }
+
+    .tpl-table td.tpl-action {
+        margin-left: auto;
+        text-align: right;
+    }
+
+    .tpl-table tbody tr:hover td,
+    .tpl-table tbody tr.is-live td,
+    .tpl-table tbody tr.is-live:hover td {
+        background: transparent;
+    }
+
+    .tpl-table tbody tr.is-live {
+        background: #f3faf5;
+    }
+
+    .tpl-table tbody tr:hover {
+        background: #fbfaf7;
+    }
+
+    .tpl-table tbody tr.is-live:hover {
+        background: #eaf6ee;
+    }
+}
+
