@@ -43,7 +43,7 @@ class Company extends Model
         return $this->belongsTo(Template::class);
     }
 
-    public static function frontKey(?string $slug = null): ?string
+    public static function frontKey(?string $slug = null, ?string $host = null): ?string
     {
         if (is_string($slug) && $slug !== '') {
             $chosen = static::query()->where('slug', $slug)->with('template')->first();
@@ -52,6 +52,13 @@ class Company extends Model
             if (is_string($chosenKey) && $chosenKey !== '') {
                 return $chosenKey;
             }
+        }
+
+        $matched = static::forHost($host);
+        $matchedKey = $matched?->template?->key;
+
+        if (is_string($matchedKey) && $matchedKey !== '') {
+            return $matchedKey;
         }
 
         $company = static::query()
@@ -63,6 +70,49 @@ class Company extends Model
         $key = $company?->template?->key;
 
         return is_string($key) && $key !== '' ? $key : null;
+    }
+
+    public static function forHost(?string $host): ?self
+    {
+        $needle = static::normalizeHost($host);
+
+        if ($needle === '') {
+            return null;
+        }
+
+        return static::query()
+            ->where('is_active', true)
+            ->whereNotNull('website')
+            ->whereNotNull('template_id')
+            ->with('template')
+            ->orderBy('id')
+            ->get()
+            ->first(function (Company $company) use ($needle): bool {
+                return static::normalizeHost($company->website) === $needle;
+            });
+    }
+
+    public static function normalizeHost(?string $value): string
+    {
+        $value = strtolower(trim((string) $value));
+
+        if ($value === '') {
+            return '';
+        }
+
+        if (! str_contains($value, '://')) {
+            $value = 'http://'.$value;
+        }
+
+        $host = parse_url($value, PHP_URL_HOST);
+
+        if (! is_string($host) || $host === '') {
+            return '';
+        }
+
+        $bare = preg_replace('/^www\./', '', $host);
+
+        return is_string($bare) ? $bare : $host;
     }
 
     public function deleteLogo(?string $path = null): void

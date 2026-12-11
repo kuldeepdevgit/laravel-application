@@ -426,6 +426,7 @@ class CompanyTest extends TestCase
         $this->actingAs($user)
             ->post('/admin/companies', [
                 'name' => 'Leverage Biz',
+                'website' => 'https://www.theleveragebiz.com',
                 'website_role' => 'Member',
                 'shortcode' => 'LVB',
                 'template_id' => $this->templateId('investment'),
@@ -437,6 +438,11 @@ class CompanyTest extends TestCase
 
         $this->assertNotNull($company);
         $this->assertSame('investment', $company->template()->value('key'));
+
+        $this->get('http://www.theleveragebiz.com/')
+            ->assertOk()
+            ->assertSee('Fast payouts in 5 days', false)
+            ->assertDontSee('Aero Quiet Headphones');
     }
 
     public function test_a_company_needs_a_template_from_the_list(): void

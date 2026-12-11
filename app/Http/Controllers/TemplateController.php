@@ -7,38 +7,19 @@ use App\Models\Template;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class TemplateController extends Controller
 {
-    public function front(Request $request): View|BinaryFileResponse
+    public function front(Request $request): View
     {
-        if ($this->isInvestmentHost($request)) {
-            return $this->investmentPage();
-        }
-
-        $key = Company::frontKey($request->string('company')->toString()) ?? Template::activeKey();
+        $key = Company::frontKey($request->string('company')->toString(), $request->getHost()) ?? Template::activeKey();
 
         return match ($key) {
             'ai' => app()->call([app(AiController::class), 'home']),
             'bootstrap' => app()->call([app(BootstrapController::class), 'home']),
-            'investment' => $this->investmentPage(),
+            'investment' => app()->call([app(InvestmentController::class), 'home']),
             default => app()->call([app(ShopController::class), 'home']),
         };
-    }
-
-    private function isInvestmentHost(Request $request): bool
-    {
-        $host = strtolower($request->getHost());
-
-        return in_array($host, ['theleveragebiz.com', 'www.theleveragebiz.com'], true);
-    }
-
-    private function investmentPage(): BinaryFileResponse
-    {
-        return response()->file(public_path('investment-template/index.html'), [
-            'Content-Type' => 'text/html; charset=UTF-8',
-        ]);
     }
 
     public function index(): View
@@ -48,10 +29,24 @@ class TemplateController extends Controller
         ]);
     }
 
+    public function adminIndex(): View
+    {
+        return view('admin.templates.index', [
+            'templates' => Template::query()->orderBy('id')->get(),
+        ]);
+    }
+
     public function update(Template $template): RedirectResponse
     {
         $template->activate();
 
         return redirect()->route('templates.index')->with('status', $template->name.' is the front page.');
+    }
+
+    public function adminUpdate(Template $template): RedirectResponse
+    {
+        $template->activate();
+
+        return redirect()->route('admin.templates.index')->with('status', $template->name.' is the front page.');
     }
 }

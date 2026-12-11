@@ -117,6 +117,13 @@
         </div>
         <div class="col-lg-3">
             <section class="panel h-100">
+                <h2>Investment site</h2>
+                <p class="text-secondary">Edit the investment homepage, plans, watchlist, and P&amp;L.</p>
+                <a class="btn dash-btn" href="{{ route('admin.investment.edit') }}">Open investment site</a>
+            </section>
+        </div>
+        <div class="col-lg-3">
+            <section class="panel h-100">
                 <h2>Package Management</h2>
                 <p class="text-secondary">List packages and review member upgrade history.</p>
                 <a class="btn dash-btn" href="{{ route('admin.packages.index') }}">Open packages</a>

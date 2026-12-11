@@ -75,9 +75,26 @@
             </a>
         </div>
     </details>
-    <a class="dash-item @if (request()->routeIs('admin.companies.*')) is-active @endif" href="{{ route('admin.companies.index') }}" @if (request()->routeIs('admin.companies.*')) aria-current="page" @endif>
-        <i class="bi bi-building" aria-hidden="true"></i>
-        <span>Company</span>
+    <details class="dash-group" @if (request()->routeIs('admin.companies.*', 'admin.templates.*')) open @endif>
+        <summary class="dash-item">
+            <i class="bi bi-building" aria-hidden="true"></i>
+            <span>Company</span>
+            <i class="bi bi-chevron-right dash-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="dash-sub">
+            <a class="dash-subitem @if (request()->routeIs('admin.companies.*')) is-active @endif" href="{{ route('admin.companies.index') }}" @if (request()->routeIs('admin.companies.*')) aria-current="page" @endif>
+                <i class="bi bi-card-list" aria-hidden="true"></i>
+                <span>List of Company</span>
+            </a>
+            <a class="dash-subitem @if (request()->routeIs('admin.templates.*')) is-active @endif" href="{{ route('admin.templates.index') }}" @if (request()->routeIs('admin.templates.*')) aria-current="page" @endif>
+                <i class="bi bi-layout-text-window-reverse" aria-hidden="true"></i>
+                <span>List of Template</span>
+            </a>
+        </div>
+    </details>
+    <a class="dash-item @if (request()->routeIs('admin.investment.*')) is-active @endif" href="{{ route('admin.investment.edit') }}" @if (request()->routeIs('admin.investment.*')) aria-current="page" @endif>
+        <i class="bi bi-graph-up" aria-hidden="true"></i>
+        <span>Investment site</span>
     </a>
     <details class="dash-group" @if (request()->routeIs('admin.packages.*')) open @endif>
         <summary class="dash-item">

@@ -16,6 +16,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmailTemplateController;
 use App\Http\Controllers\FundController;
 use App\Http\Controllers\IncomeController;
+use App\Http\Controllers\InvestmentController;
+use App\Http\Controllers\InvestmentSettingController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\ProductController;
@@ -70,7 +72,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/incomes/franchise', [IncomeController::class, 'franchise'])->name('incomes.franchise');
         Route::get('/auto-pool', [AutoPoolController::class, 'index'])->name('auto-pool.index');
         Route::get('/auto-pool/tree', [AutoPoolController::class, 'tree'])->name('auto-pool.tree');
+        Route::get('/investment', [InvestmentSettingController::class, 'edit'])->name('investment.edit');
+        Route::put('/investment', [InvestmentSettingController::class, 'update'])->name('investment.update');
         Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
+        Route::get('/templates', [TemplateController::class, 'adminIndex'])->name('templates.index');
+        Route::patch('/templates/{template}', [TemplateController::class, 'adminUpdate'])->name('templates.update');
         Route::get('/companies/create', [CompanyController::class, 'create'])->name('companies.create');
         Route::post('/companies', [CompanyController::class, 'store'])->name('companies.store');
         Route::get('/companies/{company}/edit', [CompanyController::class, 'edit'])->name('companies.edit');
@@ -123,6 +129,12 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/', [TemplateController::class, 'front'])->name('home');
+Route::get('/investment', [InvestmentController::class, 'home'])->name('investment.home');
+Route::get('/investment/plans', [InvestmentController::class, 'plans'])->name('investment.plans');
+Route::get('/investment/watchlist', [InvestmentController::class, 'watchlist'])->name('investment.watchlist');
+Route::get('/investment/pnl', [InvestmentController::class, 'pnl'])->name('investment.pnl');
+Route::get('/investment/terms', [InvestmentController::class, 'terms'])->name('investment.terms');
+Route::get('/investment/privacy', [InvestmentController::class, 'privacy'])->name('investment.privacy');
 Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
 Route::patch('/templates/{template}', [TemplateController::class, 'update'])->name('templates.update');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop');

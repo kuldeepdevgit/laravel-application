@@ -101,7 +101,7 @@
                             <option value="{{ $template->id }}" @selected($selectedTemplate === (string) $template->id)>{{ $template->name }}</option>
                         @endforeach
                     </select>
-                    <p class="form-text mb-0">Each company can use a different public home page.</p>
+                    <p class="form-text mb-0">Each company can use a different public home page. Investment wording, plans, watchlist, and P&amp;L are edited under Investment site.</p>
                     @error('template_id')
                         <p class="text-danger small mb-0">{{ $message }}</p>
                     @enderror
