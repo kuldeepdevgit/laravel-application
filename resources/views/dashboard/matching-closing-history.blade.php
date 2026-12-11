@@ -9,10 +9,10 @@
                 <tr>
                     <th scope="col">#</th>
                     <th scope="col">Date</th>
-                    <th scope="col">Left Paid</th>
-                    <th scope="col">Right Paid</th>
+                    <th scope="col">Left Paid BV</th>
+                    <th scope="col">Right Paid BV</th>
                     <th scope="col">Total Income</th>
-                    <th scope="col">Carry Forward</th>
+                    <th scope="col">Carry Forward BV</th>
                     <th scope="col">Carry Side</th>
                 </tr>
             </thead>
