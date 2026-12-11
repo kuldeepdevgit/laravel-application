@@ -1,8 +1,5 @@
 <?php 
 include_once("../connection.php");
-include_once("roi_api/generate_daily_roi.php");
-include_once("roi_api/compoundingincome.php");
-include_once("fund/pay_level_income_upline.php");
 include_once("matching/user_matching_daily_closing.php");
 include_once("matching/user_matching_counting.php");
 $date_start = date("Y-m-d");
@@ -34,9 +31,14 @@ $data = query_fetch_data($con,$qlogin_info);
 if($data){
 	for($i=0;$i<count($data);$i++){
 		
-		 echo "<pre>";
+		echo "<pre>";
 		print_r($data[$i]);
 		echo "</pre>"; /**/
+		$user_id = $data[$i]['user_id'];
+		$user_name = $data[$i]['user_name'];
+		$activation_date = $data[$i]['activation_date'];
+		user_matching_counting($con,$user_id,"15");	
+		user_matching_daily_closing($con,$data[$i],$user_id,10,$bclosing_date,'package_closing');
 		
 		
 		 

@@ -4,7 +4,7 @@ $file=$_SERVER['DOCUMENT_ROOT']."/api/matching/".website_role."/daily_closing.ph
 if(file_exists($file)) {	
 }
 function check_closing_date_valid($con,$user_id,$upgrade_amount,$bclosing_date){
-	$sql="SELECT DATE_FORMAT(activation_date,'%Y-%m-%d') as upgrade_date FROM `users`  WHERE user_id='$user_id' HAVING upgrade_date<='$bclosing_date'";
+	$sql="SELECT DATE_FORMAT(activation_date,'%Y-%m-%d') as upgrade_date FROM `users`  WHERE id='$user_id'";
 	return  mysqli_num_rows(mysqli_query($con,$sql));
 }
 function get_team_pv($con,$user_id,$field_key,$upgrade_amount,$morning_date,$evening_date,$closing_type){
@@ -21,7 +21,7 @@ function get_team_pv($con,$user_id,$field_key,$upgrade_amount,$morning_date,$eve
 			
 			} else {
 				
-				$query_getpv="SELECT sum(upgrade_amount) as income FROM upgrade_package WHERE user_id in ($data_team) and    upgrade_date between '$morning_date' and '$evening_date' and upgrade_type='matching'";
+				$query_getpv="SELECT sum(total_bv) as income FROM orders WHERE user_id in ($data_team) and    created_at between '$morning_date' and '$evening_date'";
 				
 				$team_pv = get_income($con,$query_getpv);
 			}
