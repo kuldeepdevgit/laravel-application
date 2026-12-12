@@ -10,76 +10,54 @@
             <p class="cat-note" role="status">{{ session('status') }}</p>
         @endif
 
-        <section class="panel tpl-panel">
-            <div class="tpl-head">
-                <div class="tpl-title">
-                    <h2>Templates</h2>
-                    <span class="tpl-count">{{ $templates->count() }} {{ \Illuminate\Support\Str::plural('template', $templates->count()) }}</span>
-                </div>
-                <p>The active template is the public home page when a company does not choose its own.</p>
-            </div>
+        @if ($templates->isEmpty())
+            <section class="panel cat-empty">
+                <span class="cat-empty-mark" aria-hidden="true"><i class="bi bi-layout-text-window-reverse"></i></span>
+                <h2>No templates yet</h2>
+                <p>Templates appear here after they are added.</p>
+            </section>
+        @else
+            <section class="panel">
+                <h2>Templates</h2>
+                <p class="text-secondary">The active template is the public home page when a company does not choose its own.</p>
 
-            <div class="tpl-scroll">
-                <table class="tpl-table">
-                    <thead>
-                        <tr>
-                            <th class="tpl-num" scope="col">#</th>
-                            <th scope="col">Template</th>
-                            <th class="tpl-key-cell" scope="col">Key</th>
-                            <th scope="col">Status</th>
-                            <th scope="col">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($templates as $template)
-                            @php
-                                $icon = match ($template->key) {
-                                    'ecommerce' => 'bi-bag',
-                                    'ai' => 'bi-stars',
-                                    'bootstrap' => 'bi-bootstrap',
-                                    'investment' => 'bi-graph-up-arrow',
-                                    default => 'bi-layout-text-window-reverse',
-                                };
-                            @endphp
-                            <tr @class(['is-live' => $template->is_active])>
-                                <td class="tpl-num">{{ $loop->iteration }}</td>
-                                <td>
-                                    <div class="tpl-name">
-                                        <span class="tpl-mark" aria-hidden="true"><i class="bi {{ $icon }}"></i></span>
-                                        <span class="tpl-identity">
-                                            <strong>{{ $template->name }}</strong>
-                                            <code class="tpl-key tpl-key-sub">{{ $template->key }}</code>
-                                        </span>
-                                    </div>
-                                </td>
-                                <td class="tpl-key-cell"><code class="tpl-key">{{ $template->key }}</code></td>
-                                <td>
-                                    @if ($template->is_active)
-                                        <span class="tpl-status is-live">Active</span>
-                                    @else
-                                        <span class="tpl-status">Inactive</span>
-                                    @endif
-                                </td>
-                                <td class="tpl-action">
-                                    @if ($template->is_active)
-                                        <span class="tpl-current">Public home</span>
-                                    @else
-                                        <form method="POST" action="{{ route('admin.templates.update', $template) }}">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button class="btn dash-btn btn-sm" type="submit">Make active</button>
-                                        </form>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle mb-0 team-table customer-table">
+                        <thead>
                             <tr>
-                                <td class="tpl-empty" colspan="5">No templates yet.</td>
+                                <th scope="col">#</th>
+                                <th scope="col">Name</th>
+                                <th scope="col">Key</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
                             </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </section>
+                        </thead>
+                        <tbody>
+                            @foreach ($templates as $template)
+                                <tr>
+                                    <td>{{ $loop->iteration }}</td>
+                                    <td>{{ $template->name }}</td>
+                                    <td>{{ $template->key }}</td>
+                                    <td>{{ $template->is_active ? 'Active' : 'Inactive' }}</td>
+                                    <td>
+                                        @if ($template->is_active)
+                                            —
+                                        @else
+                                            <div class="email-actions">
+                                                <form method="POST" action="{{ route('admin.templates.update', $template) }}">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button class="btn cat-action" type="submit">Make active</button>
+                                                </form>
+                                            </div>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        @endif
     </div>
 @endsection

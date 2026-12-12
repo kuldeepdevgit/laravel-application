@@ -34,55 +34,65 @@
                     <a class="btn dash-btn-quiet" href="{{ route('admin.companies.index') }}">Clear search</a>
                 </section>
             @else
-                <div class="row g-3">
-                    @foreach ($companies as $company)
-                        <div class="col-sm-6 col-xl-4">
-                            <article class="cat-card">
-                                <div class="cat-card-media">
-                                    @if ($company->logoUrl())
-                                        <img src="{{ $company->logoUrl() }}" alt="{{ $company->name }}">
-                                    @else
-                                        <span class="cat-card-fallback" aria-hidden="true"><i class="bi bi-building"></i></span>
-                                    @endif
-                                    <span class="cat-pill @if ($company->is_active) is-live @endif">{{ $company->is_active ? 'Active' : 'Inactive' }}</span>
-                                </div>
-                                <div class="cat-card-body">
-                                    <h3>{{ $company->name }}</h3>
-                                    <p>{{ $company->description ?: 'No description' }}</p>
-                                    @php
-                                        $contact = collect([$company->email, $company->phone])->filter()->join(' · ');
-                                    @endphp
-                                    @if ($contact !== '')
-                                        <p class="company-contact">{{ $contact }}</p>
-                                    @endif
-                                    @php
-                                        $identity = collect([$company->shortcode, $company->website_role])->filter()->join(' · ');
-                                    @endphp
-                                    @if ($identity !== '')
-                                        <p class="company-contact">{{ $identity }}</p>
-                                    @endif
-                                    @if ($company->template)
-                                        <p class="company-contact">{{ $company->template->name }}</p>
-                                    @endif
-                                    <div class="cat-card-actions">
-                                        @if ($company->template)
-                                            <a class="btn cat-action" href="{{ route('home', ['company' => $company->slug]) }}">Preview</a>
-                                        @endif
-                                        <a class="btn cat-action" href="{{ route('admin.companies.edit', $company) }}">Edit</a>
-                                        <button
-                                            class="btn cat-action cat-action-delete"
-                                            type="button"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#deleteCompany"
-                                            data-delete-action="{{ route('admin.companies.destroy', $company) }}"
-                                            data-delete-name="{{ $company->name }}"
-                                        >Delete</button>
-                                    </div>
-                                </div>
-                            </article>
-                        </div>
-                    @endforeach
-                </div>
+                <section class="panel">
+                    <h2>Companies</h2>
+                    <p class="text-secondary">Every company is listed here. Preview its public page, edit its details, or delete it.</p>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle mb-0 team-table customer-table company-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Email</th>
+                                    <th scope="col">Phone</th>
+                                    <th scope="col">Address</th>
+                                    <th scope="col">Website</th>
+                                    <th scope="col">Shortcode</th>
+                                    <th scope="col">Website role</th>
+                                    <th scope="col">Template</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($companies as $company)
+                                    <tr>
+                                        <td>{{ $companies->firstItem() + $loop->index }}</td>
+                                        <td class="company-wrap">
+                                            <div>{{ $company->name }}</div>
+                                            <div class="text-secondary">{{ $company->description ?: '—' }}</div>
+                                        </td>
+                                        <td>{{ $company->email ?: '—' }}</td>
+                                        <td>{{ $company->phone ?: '—' }}</td>
+                                        <td class="company-wrap">{{ $company->address ?: '—' }}</td>
+                                        <td class="company-wrap">{{ $company->website ?: '—' }}</td>
+                                        <td>{{ $company->shortcode ?: '—' }}</td>
+                                        <td>{{ $company->website_role ?: '—' }}</td>
+                                        <td>{{ $company->template?->name ?: '—' }}</td>
+                                        <td>{{ $company->is_active ? 'Active' : 'Inactive' }}</td>
+                                        <td>
+                                            <div class="email-actions">
+                                                @if ($company->template)
+                                                    <a class="btn cat-action" href="{{ route('home', ['company' => $company->slug]) }}">Preview</a>
+                                                @endif
+                                                <a class="btn cat-action" href="{{ route('admin.companies.edit', $company) }}">Edit</a>
+                                                <button
+                                                    class="btn cat-action cat-action-delete"
+                                                    type="button"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteCompany"
+                                                    data-delete-action="{{ route('admin.companies.destroy', $company) }}"
+                                                    data-delete-name="{{ $company->name }}"
+                                                >Delete</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
                 @if ($companies->hasPages())
                     <div class="cat-pages">{{ $companies->links() }}</div>
