@@ -19,13 +19,15 @@
             <a class="brand" href="{{ route('home') }}" aria-label="{{ $siteName ?? 'Green Smart India E Services' }}">
                 @include('partials.logo', ['class' => 'brand-logo', 'size' => 58])
             </a>
-            <nav class="nav-links" aria-label="Primary">
-                <a href="{{ route('ai.home') }}#features">Feature</a>
-                <a href="{{ route('ai.pricing') }}" @if (request()->routeIs('ai.pricing')) aria-current="page" @endif>Pricing</a>
-                <a href="{{ route('ai.pricing') }}#faq">FAQ</a>
-                <a href="{{ route('ai.product') }}" @if (request()->routeIs('ai.product')) aria-current="page" @endif>Docs</a>
-                <a href="{{ route('ai.pricing') }}">Buy</a>
-            </nav>
+            @unless (request()->routeIs('login', 'register'))
+                <nav class="nav-links" aria-label="Primary">
+                    <a href="{{ route('ai.home') }}#features">Feature</a>
+                    <a href="{{ route('ai.pricing') }}" @if (request()->routeIs('ai.pricing')) aria-current="page" @endif>Pricing</a>
+                    <a href="{{ route('ai.pricing') }}#faq">FAQ</a>
+                    <a href="{{ route('ai.product') }}" @if (request()->routeIs('ai.product')) aria-current="page" @endif>Docs</a>
+                    <a href="{{ route('ai.pricing') }}">Buy</a>
+                </nav>
+            @endunless
             <div class="nav-actions">
                 @auth
                     <a class="btn login-btn" href="{{ route('dashboard') }}">Dashboard</a>
@@ -80,11 +82,13 @@
             <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body d-grid gap-2">
-            <a href="{{ route('ai.home') }}#features">Feature</a>
-            <a href="{{ route('ai.pricing') }}">Pricing</a>
-            <a href="{{ route('ai.pricing') }}#faq">FAQ</a>
-            <a href="{{ route('ai.product') }}">Docs</a>
-            <a href="{{ route('ai.pricing') }}">Buy</a>
+            @unless (request()->routeIs('login', 'register'))
+                <a href="{{ route('ai.home') }}#features">Feature</a>
+                <a href="{{ route('ai.pricing') }}">Pricing</a>
+                <a href="{{ route('ai.pricing') }}#faq">FAQ</a>
+                <a href="{{ route('ai.product') }}">Docs</a>
+                <a href="{{ route('ai.pricing') }}">Buy</a>
+            @endunless
             @auth
                 <a href="{{ route('dashboard') }}">Dashboard</a>
                 <form method="POST" action="{{ route('logout') }}">
