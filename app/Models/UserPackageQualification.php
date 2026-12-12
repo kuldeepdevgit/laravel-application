@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCompany;
 use Database\Factories\UserPackageQualificationFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class UserPackageQualification extends Model
 {
     /** @use HasFactory<UserPackageQualificationFactory> */
-    use HasFactory;
+    use BelongsToCompany, HasFactory;
 
     public const STATUS_WAITING = 0;
 
@@ -20,6 +21,7 @@ class UserPackageQualification extends Model
     protected $table = 'users_package_qualification';
 
     protected $fillable = [
+        'company_id',
         'user_id',
         'package_id',
         'self_bv',

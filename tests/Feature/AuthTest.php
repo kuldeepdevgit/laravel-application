@@ -17,8 +17,9 @@ class AuthTest extends TestCase
 
     public function test_login_register_and_forgot_pages_are_available(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Forgot password?')->assertSee('Create an account')->assertSee('Green Smart India E Services')->assertSee('images/green-smart-india.png', false);
-        $this->get('/register')->assertOk()->assertSee('Create an account')->assertSee('Sponsor name')->assertSee('Phone number')->assertSee('Position')->assertSee('Left')->assertSee('Right')->assertSee('Green Smart India E Services')->assertSee('images/green-smart-india.png', false)->assertDontSee('Confirm password');
+        $this->get('/login')->assertOk()->assertSee('Forgot password?')->assertSee('Create an account')->assertSee('Green Smart India E Services')->assertSee('images/green-smart-india.png', false)->assertDontSee('>Feature<', false)->assertDontSee('>FAQ<', false)->assertDontSee('>Docs<', false)->assertDontSee('>Buy<', false);
+        $this->get('/register')->assertOk()->assertSee('Create an account')->assertSee('Sponsor name')->assertSee('Phone number')->assertSee('Position')->assertSee('Left')->assertSee('Right')->assertSee('Green Smart India E Services')->assertSee('images/green-smart-india.png', false)->assertDontSee('Confirm password')->assertDontSee('>Feature<', false)->assertDontSee('>FAQ<', false)->assertDontSee('>Docs<', false)->assertDontSee('>Buy<', false);
+        $this->get('/ai')->assertOk()->assertSee('>Feature<', false)->assertSee('>Pricing<', false)->assertSee('>FAQ<', false)->assertSee('>Docs<', false)->assertSee('>Buy<', false);
         $this->get('/forgot-password')->assertOk()->assertSee('Forgot password');
     }
 
@@ -235,5 +236,34 @@ class AuthTest extends TestCase
             'email' => $user->email,
             'password' => 'new-password',
         ])->assertRedirect('/dashboard');
+    }
+
+    public function test_registration_stores_the_website_company(): void
+    {
+        $company = Company::factory()->create([
+            'website' => 'https://www.theleveragebiz.com',
+            'shortcode' => 'LVB',
+            'is_active' => true,
+        ]);
+        User::factory()->create([
+            'name' => 'Jordan Lee',
+            'user_name' => 'LVB000001',
+            'company_id' => $company->id,
+        ]);
+
+        $this->post('http://www.theleveragebiz.com/register', [
+            'name' => 'Test User',
+            'sponsor_name' => 'Jordan Lee',
+            'position' => 1,
+            'phone_number' => '9876543210',
+            'email' => 'avery@example.com',
+            'password' => 'password1',
+        ])->assertRedirect('/registered');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'avery@example.com',
+            'company_id' => $company->id,
+            'user_role' => 'users',
+        ]);
     }
 }

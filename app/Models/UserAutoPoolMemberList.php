@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCompany;
 use Database\Factories\UserAutoPoolMemberListFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,11 +13,12 @@ use Illuminate\Support\Facades\DB;
 class UserAutoPoolMemberList extends Model
 {
     /** @use HasFactory<UserAutoPoolMemberListFactory> */
-    use HasFactory;
+    use BelongsToCompany, HasFactory;
 
     protected $table = 'user_auto_pool_member_list';
 
     protected $fillable = [
+        'company_id',
         'user_id',
         'left_side_member',
         'right_side_member',

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCompany;
 use Database\Factories\UserAutoPoolTreeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 class UserAutoPoolTree extends Model
 {
     /** @use HasFactory<UserAutoPoolTreeFactory> */
-    use HasFactory;
+    use BelongsToCompany, HasFactory;
 
     public const TREE_NONE = 0;
 
@@ -38,6 +39,7 @@ class UserAutoPoolTree extends Model
     protected $table = 'user_auto_pool_tree';
 
     protected $fillable = [
+        'company_id',
         'user_id',
         'tree_id',
         'position',

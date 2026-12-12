@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCompany;
 use Database\Factories\UserMatchingBinaryAbTreeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,13 +11,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class UserMatchingBinaryAbTree extends Model
 {
     /** @use HasFactory<UserMatchingBinaryAbTreeFactory> */
-    use HasFactory;
+    use BelongsToCompany, HasFactory;
 
     public $timestamps = false;
 
     protected $table = 'user_matching_binaryabtree';
 
     protected $fillable = [
+        'company_id',
         'user_id',
         'user_leftlist',
         'user_onlyleft',

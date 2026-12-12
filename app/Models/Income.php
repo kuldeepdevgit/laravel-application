@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCompany;
 use App\Services\FranchiseIncomeCache;
 use Database\Factories\IncomeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,13 +13,14 @@ use Illuminate\Support\Facades\DB;
 class Income extends Model
 {
     /** @use HasFactory<IncomeFactory> */
-    use HasFactory;
+    use BelongsToCompany, HasFactory;
 
     public const TYPE_FRANCHISE = 'franchise';
 
     public const FRANCHISE_PERCENT = 10.0;
 
     protected $fillable = [
+        'company_id',
         'user_id',
         'order_id',
         'from_user_id',

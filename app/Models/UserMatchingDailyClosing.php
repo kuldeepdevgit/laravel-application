@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCompany;
 use Database\Factories\UserMatchingDailyClosingFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class UserMatchingDailyClosing extends Model
 {
     /** @use HasFactory<UserMatchingDailyClosingFactory> */
-    use HasFactory;
+    use BelongsToCompany, HasFactory;
 
     public const CARRY_NONE = 0;
 
@@ -24,6 +25,7 @@ class UserMatchingDailyClosing extends Model
     protected $table = 'user_matching_daily_closing';
 
     protected $fillable = [
+        'company_id',
         'user_id',
         'matching_date',
         'myteamleftpaidmember',

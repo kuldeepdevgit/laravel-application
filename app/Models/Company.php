@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Database\Factories\CompanyFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
@@ -32,8 +34,60 @@ class Company extends Model
     protected static function booted(): void
     {
         static::deleting(function (Company $company): void {
+            $company->deleteOwnedRecords();
             $company->deleteLogo();
         });
+    }
+
+    public function delete(): ?bool
+    {
+        return DB::transaction(fn () => parent::delete());
+    }
+
+    /**
+     * Remove every row that belongs to this website.
+     * The company foreign key also cascades, so a database delete does the same.
+     */
+    public function deleteOwnedRecords(): void
+    {
+        $id = $this->getKey();
+
+        foreach ([OrderPayment::class, Product::class, Category::class, Banner::class, FundAddress::class] as $class) {
+            $class::query()
+                ->where('company_id', $id)
+                ->chunkById(100, function (Collection $rows): void {
+                    foreach ($rows as $row) {
+                        $row->delete();
+                    }
+                });
+        }
+
+        foreach ([
+            'level_income_history',
+            'wallet_entries',
+            'incomes',
+            'order_items',
+            'orders',
+            'users_package_qualification',
+            'user_auto_pool_member_list',
+            'user_auto_pool_tree',
+            'user_matching_daily_closing',
+            'user_matching_binaryabtree',
+            'investment_items',
+            'investment_settings',
+            'package',
+            'email_templates',
+            'smtp_settings',
+        ] as $table) {
+            DB::table($table)->where('company_id', $id)->delete();
+        }
+
+        DB::table('users')
+            ->where('company_id', $id)
+            ->where('user_role', 'super_admin')
+            ->update(['company_id' => null]);
+
+        DB::table('users')->where('company_id', $id)->delete();
     }
 
     /**

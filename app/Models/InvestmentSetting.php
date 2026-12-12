@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
 class InvestmentSetting extends Model
 {
+    use BelongsToCompany;
+
     /**
      * @var array<string, int>
      */
@@ -60,6 +63,7 @@ class InvestmentSetting extends Model
     ];
 
     protected $fillable = [
+        'company_id',
         'brand_mark',
         'brand_lead',
         'brand_accent',

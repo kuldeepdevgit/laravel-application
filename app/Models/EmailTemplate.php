@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCompany;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 class EmailTemplate extends Model
 {
+    use BelongsToCompany;
+
     public const WELCOME = 'welcome';
 
     public const FORGOT_PASSWORD = 'forgot_password';
@@ -14,6 +17,7 @@ class EmailTemplate extends Model
     public const PASSWORD_RESET = 'password_reset';
 
     protected $fillable = [
+        'company_id',
         'key',
         'name',
         'subject',

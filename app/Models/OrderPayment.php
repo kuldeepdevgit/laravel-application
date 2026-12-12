@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCompany;
 use Database\Factories\OrderPaymentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 class OrderPayment extends Model
 {
     /** @use HasFactory<OrderPaymentFactory> */
-    use HasFactory;
+    use BelongsToCompany, HasFactory;
 
     /**
      * @var array<string, string>
@@ -25,6 +26,7 @@ class OrderPayment extends Model
     ];
 
     protected $fillable = [
+        'company_id',
         'order_id',
         'user_id',
         'franchise_sponsor_id',

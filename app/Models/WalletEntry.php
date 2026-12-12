@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCompany;
 use Database\Factories\WalletEntryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,7 @@ use InvalidArgumentException;
 class WalletEntry extends Model
 {
     /** @use HasFactory<WalletEntryFactory> */
-    use HasFactory;
+    use BelongsToCompany, HasFactory;
 
     public const CREDIT = 'credit';
 
@@ -21,6 +22,7 @@ class WalletEntry extends Model
     public const SOURCE_FRANCHISE = 'franchise';
 
     protected $fillable = [
+        'company_id',
         'user_id',
         'income_id',
         'order_id',

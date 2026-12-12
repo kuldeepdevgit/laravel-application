@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCompany;
 use Database\Factories\LevelIncomeHistoryFactory;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,7 +13,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 class LevelIncomeHistory extends Model
 {
     /** @use HasFactory<LevelIncomeHistoryFactory> */
-    use HasFactory;
+    use BelongsToCompany, HasFactory;
 
     public const STATUS_PENDING = 'pending';
 
@@ -31,6 +32,7 @@ class LevelIncomeHistory extends Model
     protected $table = 'level_income_history';
 
     protected $fillable = [
+        'company_id',
         'user_id',
         'pay_user_id',
         'level',
