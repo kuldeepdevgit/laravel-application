@@ -26,6 +26,8 @@ class UserMatchingDailyClosingFactory extends Factory
             'carry_fard' => 0,
             'c_type' => UserMatchingDailyClosing::CARRY_NONE,
             'total_income' => 0,
+            'self_income' => 0,
+            'sponsor_income' => 0,
             'grand_income' => 0,
             'upgrade_wallet' => 0,
             'recalculation_date' => null,

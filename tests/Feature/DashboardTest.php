@@ -713,6 +713,8 @@ class DashboardTest extends TestCase
             'carry_fard' => 1500,
             'c_type' => UserMatchingDailyClosing::CARRY_RIGHT,
             'total_income' => 50,
+            'self_income' => 40,
+            'sponsor_income' => 10,
         ]);
         UserMatchingDailyClosing::factory()->create([
             'user_id' => $member->id,
@@ -736,8 +738,7 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Left Paid BV')
             ->assertSee('Right Paid BV')
-            ->assertSee('Total Income')
-            ->assertSee('Carry Forward BV')
+            ->assertSeeInOrder(['Total Income', 'Self Income', 'Sponsor Income', 'Carry Forward BV'])
             ->assertSee('Carry Side')
             ->assertSeeInOrder(['Dec 9, 2026', 'Dec 8, 2026'])
             ->assertSee('30,500.00')
@@ -745,7 +746,7 @@ class DashboardTest extends TestCase
             ->assertSee('1,000.00')
             ->assertSee('2,500.00')
             ->assertSee('1,500.00')
-            ->assertSee('₹50.00')
+            ->assertSeeInOrder(['₹50.00', '₹40.00', '₹10.00'])
             ->assertSee('>Right</td>', false)
             ->assertSee('₹0.00')
             ->assertDontSee('Dec 7, 2026')

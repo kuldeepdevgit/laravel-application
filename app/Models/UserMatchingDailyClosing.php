@@ -35,6 +35,8 @@ class UserMatchingDailyClosing extends Model
         'carry_fard',
         'c_type',
         'total_income',
+        'self_income',
+        'sponsor_income',
         'grand_income',
         'upgrade_wallet',
         'recalculation_date',
@@ -57,6 +59,8 @@ class UserMatchingDailyClosing extends Model
             'carry_fard' => 'decimal:2',
             'c_type' => 'integer',
             'total_income' => 'decimal:2',
+            'self_income' => 'decimal:2',
+            'sponsor_income' => 'decimal:2',
             'grand_income' => 'decimal:2',
             'upgrade_wallet' => 'decimal:2',
             'recalculation_date' => 'date',
@@ -108,6 +112,32 @@ class UserMatchingDailyClosing extends Model
     public function formattedIncome(): string
     {
         return '₹'.$this->formatNumber($this->total_income);
+    }
+
+    /**
+     * Member's share stored on this closing.
+     */
+    public function selfIncome(): float
+    {
+        return round((float) $this->self_income, 2);
+    }
+
+    /**
+     * Sponsor's share stored on this closing.
+     */
+    public function sponsorIncome(): float
+    {
+        return round((float) $this->sponsor_income, 2);
+    }
+
+    public function formattedSelfIncome(): string
+    {
+        return '₹'.$this->formatNumber($this->selfIncome());
+    }
+
+    public function formattedSponsorIncome(): string
+    {
+        return '₹'.$this->formatNumber($this->sponsorIncome());
     }
 
     public function formattedCarryForward(): string

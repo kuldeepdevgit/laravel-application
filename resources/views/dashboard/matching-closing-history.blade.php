@@ -12,6 +12,8 @@
                     <th scope="col">Left Paid BV</th>
                     <th scope="col">Right Paid BV</th>
                     <th scope="col">Total Income</th>
+                    <th scope="col">Self Income</th>
+                    <th scope="col">Sponsor Income</th>
                     <th scope="col">Carry Forward BV</th>
                     <th scope="col">Carry Side</th>
                 </tr>
@@ -24,6 +26,8 @@
                         <td>{{ $closing->formattedLeftPaid() }}</td>
                         <td>{{ $closing->formattedRightPaid() }}</td>
                         <td>{{ $closing->formattedIncome() }}</td>
+                        <td>{{ $closing->formattedSelfIncome() }}</td>
+                        <td>{{ $closing->formattedSponsorIncome() }}</td>
                         <td>{{ $closing->formattedCarryForward() }}</td>
                         <td>{{ $closing->carrySide() }}</td>
                     </tr>

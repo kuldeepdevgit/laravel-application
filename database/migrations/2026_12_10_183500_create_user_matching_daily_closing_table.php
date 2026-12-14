@@ -27,6 +27,8 @@ return new class extends Migration
             $table->decimal('carry_fard', 12, 2)->default(0);
             $table->unsignedTinyInteger('c_type')->default(0);
             $table->decimal('total_income', 12, 2)->default(0);
+            $table->decimal('self_income', 12, 2)->default(0);
+            $table->decimal('sponsor_income', 12, 2)->default(0);
             $table->decimal('grand_income', 12, 2)->default(0);
             $table->decimal('upgrade_wallet', 12, 2)->default(0);
             $table->date('recalculation_date')->nullable();

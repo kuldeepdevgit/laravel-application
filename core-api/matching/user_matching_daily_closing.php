@@ -118,19 +118,21 @@ function update_daily_closing($con,$data,$user_id,$binary_date,$myteamleftpaidme
 	}
 	
 	$grand_income = $upgrade_wallet = $total_income;
-	check_update_binary_now($con,$data,$user_id,$binary_date,$myteamleftpaidmember,$myteamrightpaidmember,$carry_fard,$c_type,$total_pair,$total_income,$flash_out,$grand_income,$upgrade_wallet,$closing_type);	
+	$self_income = round($total_income * 4 / 5, 2);
+	$sponsor_income = round($total_income - $self_income, 2);
+	check_update_binary_now($con,$data,$user_id,$binary_date,$myteamleftpaidmember,$myteamrightpaidmember,$carry_fard,$c_type,$total_pair,$total_income,$self_income,$sponsor_income,$flash_out,$grand_income,$upgrade_wallet,$closing_type);	
 }
-function check_update_binary_now($con,$data,$user_id,$matching_date,$myteamleftpaidmember,$myteamrightpaidmember,$carry_fard,$c_type,$total_pair,$total_income,$flash_out,$grand_income,$upgrade_wallet,$closing_type){
+function check_update_binary_now($con,$data,$user_id,$matching_date,$myteamleftpaidmember,$myteamrightpaidmember,$carry_fard,$c_type,$total_pair,$total_income,$self_income,$sponsor_income,$flash_out,$grand_income,$upgrade_wallet,$closing_type){
 	
 	$website_role = $data['website_role'];
 	$checktodayclosing=mysqli_num_rows(mysqli_query($con,"Select user_id from user_matching_daily_closing where user_id='$user_id' and matching_date='$matching_date'  and closing_type='$closing_type' "));
 	if($checktodayclosing==0){
 		
-		$update_binary="Insert into user_matching_daily_closing set user_id='$user_id',matching_date='$matching_date',myteamleftpaidmember='$myteamleftpaidmember',myteamrightpaidmember='$myteamrightpaidmember',carry_fard='$carry_fard',c_type='$c_type',total_pair='$total_pair',total_income='$total_income',flash_out='$flash_out',grand_income='$grand_income',upgrade_wallet='$upgrade_wallet',website_role='$website_role',closing_type='$closing_type'";
+		$update_binary="Insert into user_matching_daily_closing set user_id='$user_id',matching_date='$matching_date',myteamleftpaidmember='$myteamleftpaidmember',myteamrightpaidmember='$myteamrightpaidmember',carry_fard='$carry_fard',c_type='$c_type',total_pair='$total_pair',total_income='$total_income',self_income='$self_income',sponsor_income='$sponsor_income',flash_out='$flash_out',grand_income='$grand_income',upgrade_wallet='$upgrade_wallet',website_role='$website_role',closing_type='$closing_type'";
 		
 	} else {
 		
-		$update_binary="Update user_matching_daily_closing set myteamleftpaidmember='$myteamleftpaidmember',myteamrightpaidmember='$myteamrightpaidmember',carry_fard='$carry_fard',c_type='$c_type',total_pair='$total_pair',total_income='$total_income',flash_out='$flash_out',grand_income='$grand_income',upgrade_wallet='$upgrade_wallet',website_role='$website_role' where user_id='$user_id' and matching_date='$matching_date' and closing_type='$closing_type'";
+		$update_binary="Update user_matching_daily_closing set myteamleftpaidmember='$myteamleftpaidmember',myteamrightpaidmember='$myteamrightpaidmember',carry_fard='$carry_fard',c_type='$c_type',total_pair='$total_pair',total_income='$total_income',self_income='$self_income',sponsor_income='$sponsor_income',flash_out='$flash_out',grand_income='$grand_income',upgrade_wallet='$upgrade_wallet',website_role='$website_role' where user_id='$user_id' and matching_date='$matching_date' and closing_type='$closing_type'";
 		
 	}
 	 
