@@ -99,7 +99,7 @@ function update_daily_closing($con,$data,$user_id,$binary_date,$myteamleftpaidme
 		
 	} */
 	
-	$total_income = $total_pair*5/100;
+	$total_income = $total_pair*10/100;
 	if($data['website_role']=="onlinehelpingworld") {
 		$total_income = ($total_pair/65)*4;
 		if($closing_type=="gold_closing") {
