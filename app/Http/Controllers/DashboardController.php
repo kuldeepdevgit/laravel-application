@@ -170,9 +170,20 @@ class DashboardController extends Controller
                 ->paginate(15)
                 ->withQueryString()
             : null;
-        $matchingIncomeTotal = $matchingClosings instanceof LengthAwarePaginator
-            ? round((float) $user->matchingDailyClosings()->active()->sum('total_income'), 2)
-            : null;
+        $matchingIncomeTotal = null;
+        $matchingSelfIncomeTotal = null;
+        $matchingSponsorIncomeTotal = null;
+
+        if ($matchingClosings instanceof LengthAwarePaginator) {
+            $matchingSums = $user->matchingDailyClosings()
+                ->active()
+                ->selectRaw('COALESCE(SUM(total_income), 0) as total_income, COALESCE(SUM(self_income), 0) as self_income, COALESCE(SUM(sponsor_income), 0) as sponsor_income')
+                ->first();
+
+            $matchingIncomeTotal = round((float) $matchingSums?->getAttribute('total_income'), 2);
+            $matchingSelfIncomeTotal = round((float) $matchingSums?->getAttribute('self_income'), 2);
+            $matchingSponsorIncomeTotal = round((float) $matchingSums?->getAttribute('sponsor_income'), 2);
+        }
 
         return view('dashboard.section', [
             'heading' => $heading,
@@ -205,6 +216,8 @@ class DashboardController extends Controller
             'qualificationPackages' => $qualificationPackages,
             'matchingClosings' => $matchingClosings,
             'matchingIncomeTotal' => $matchingIncomeTotal,
+            'matchingSelfIncomeTotal' => $matchingSelfIncomeTotal,
+            'matchingSponsorIncomeTotal' => $matchingSponsorIncomeTotal,
         ]);
     }
 

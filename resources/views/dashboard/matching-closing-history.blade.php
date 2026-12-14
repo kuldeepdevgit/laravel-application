@@ -1,4 +1,23 @@
-<p class="mb-3">Total <strong>₹{{ number_format((float) $matchingIncomeTotal, 2) }}</strong></p>
+<div class="row g-3 mb-3">
+    <div class="col-sm-4">
+        <article class="stat-card">
+            <span>Total Income</span>
+            <strong>₹{{ number_format((float) $matchingIncomeTotal, 2) }}</strong>
+        </article>
+    </div>
+    <div class="col-sm-4">
+        <article class="stat-card">
+            <span>Self Income</span>
+            <strong>₹{{ number_format((float) $matchingSelfIncomeTotal, 2) }}</strong>
+        </article>
+    </div>
+    <div class="col-sm-4">
+        <article class="stat-card">
+            <span>Sponsor Income</span>
+            <strong>₹{{ number_format((float) $matchingSponsorIncomeTotal, 2) }}</strong>
+        </article>
+    </div>
+</div>
 
 @if ($matchingClosings->isEmpty())
     <p class="mb-0 text-secondary">No matching closings yet.</p>

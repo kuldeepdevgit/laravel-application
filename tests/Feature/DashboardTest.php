@@ -687,7 +687,7 @@ class DashboardTest extends TestCase
             ->assertSee('Closing History')
             ->assertSee('Daily matching closings for your account are listed here.')
             ->assertSee('No matching closings yet.')
-            ->assertSee('₹0.00')
+            ->assertSeeInOrder(['Total Income', '₹0.00', 'Self Income', '₹0.00', 'Sponsor Income', '₹0.00'])
             ->assertDontSee('https://gsihomeshop.com/css/stylestree.css', false);
     }
 
@@ -738,6 +738,7 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Left Paid BV')
             ->assertSee('Right Paid BV')
+            ->assertSeeInOrder(['Total Income', '₹50.00', 'Self Income', '₹40.00', 'Sponsor Income', '₹10.00'])
             ->assertSeeInOrder(['Total Income', 'Self Income', 'Sponsor Income', 'Carry Forward BV'])
             ->assertSee('Carry Side')
             ->assertSeeInOrder(['Dec 9, 2026', 'Dec 8, 2026'])
