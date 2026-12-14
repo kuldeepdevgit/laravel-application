@@ -124,6 +124,7 @@ function update_daily_closing($con,$data,$user_id,$binary_date,$myteamleftpaidme
 }
 function check_update_binary_now($con,$data,$user_id,$matching_date,$myteamleftpaidmember,$myteamrightpaidmember,$carry_fard,$c_type,$total_pair,$total_income,$self_income,$sponsor_income,$flash_out,$grand_income,$upgrade_wallet,$closing_type){
 	
+	$sponsor_income = $self_income = $total_income/2;
 	$website_role = $data['website_role'];
 	$checktodayclosing=mysqli_num_rows(mysqli_query($con,"Select user_id from user_matching_daily_closing where user_id='$user_id' and matching_date='$matching_date'  and closing_type='$closing_type' "));
 	if($checktodayclosing==0){
