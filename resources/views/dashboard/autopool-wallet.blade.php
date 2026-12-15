@@ -12,6 +12,8 @@
                 <thead>
                     <tr>
                         <th scope="col">2x Matrix</th>
+                        <th scope="col">Left BV</th>
+                        <th scope="col">Right BV</th>
                         <th scope="col">Income</th>
                     </tr>
                 </thead>
@@ -19,6 +21,8 @@
                     @foreach ($rows as $row)
                         <tr>
                             <td>{{ $row['name'] }}</td>
+                            <td>{{ number_format((float) $row['left_bv'], 2) }}</td>
+                            <td>{{ number_format((float) $row['right_bv'], 2) }}</td>
                             <td>₹{{ number_format((float) $row['income'], 2) }}</td>
                         </tr>
                     @endforeach
@@ -26,6 +30,8 @@
                 <tfoot>
                     <tr>
                         <th scope="row">Total income</th>
+                        <td>{{ number_format((float) $leftTotal, 2) }}</td>
+                        <td>{{ number_format((float) $rightTotal, 2) }}</td>
                         <td>₹{{ number_format((float) $total, 2) }}</td>
                     </tr>
                 </tfoot>

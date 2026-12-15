@@ -56,6 +56,91 @@ class UserAutoPoolMemberList extends Model
     }
 
     /**
+     * Paid and confirmed order BV on the left and right of each pool.
+     * Sides are walked from the live 2x matrix, the same way a new member-list row is filled.
+     *
+     * @return array<int, array{left: float, right: float}>
+     */
+    public static function sideBusinessVolumes(User $user): array
+    {
+        $ownerId = (int) $user->getKey();
+        $byPool = UserAutoPoolTree::query()
+            ->orderBy('position')
+            ->orderBy('id')
+            ->get()
+            ->groupBy(fn (UserAutoPoolTree $seat): int => (int) $seat->pool_type)
+            ->map(fn (Collection $seats): Collection => $seats->groupBy(
+                fn (UserAutoPoolTree $seat): int => (int) $seat->user_id,
+            ));
+        $sides = [];
+        $memberIds = [];
+
+        foreach (UserAutoPoolTree::POOLS as $pool) {
+            $seats = $byPool->get($pool, collect());
+            $seen = [];
+            $left = $seats->has($ownerId)
+                ? static::sideMemberIds($ownerId, UserAutoPoolTree::POSITION_ONE, $seats, $seen)
+                : [];
+            $right = $seats->has($ownerId)
+                ? static::sideMemberIds($ownerId, UserAutoPoolTree::POSITION_TWO, $seats, $seen)
+                : [];
+            $sides[$pool] = [
+                'left' => $left,
+                'right' => $right,
+            ];
+            array_push($memberIds, ...$left, ...$right);
+        }
+
+        $sums = static::businessVolumeByMember($memberIds);
+        $volumes = [];
+
+        foreach (UserAutoPoolTree::POOLS as $pool) {
+            $volumes[$pool] = [
+                'left' => static::sumVolume($sides[$pool]['left'], $sums),
+                'right' => static::sumVolume($sides[$pool]['right'], $sums),
+            ];
+        }
+
+        return $volumes;
+    }
+
+    /**
+     * @param  list<int>  $memberIds
+     * @return array<int|string, float|string>
+     */
+    private static function businessVolumeByMember(array $memberIds): array
+    {
+        $memberIds = array_values(array_unique($memberIds));
+
+        if ($memberIds === []) {
+            return [];
+        }
+
+        return Order::query()
+            ->whereIn('status', Order::BV_STATUSES)
+            ->whereIn('user_id', $memberIds)
+            ->groupBy('user_id')
+            ->selectRaw('user_id, SUM(total_bv) as volume')
+            ->pluck('volume', 'user_id')
+            ->all();
+    }
+
+    /**
+     * @param  list<int>  $memberIds
+     * @param  array<int|string, float|string>  $sums
+     */
+    private static function sumVolume(array $memberIds, array $sums): float
+    {
+        $total = 0.0;
+
+        foreach ($memberIds as $memberId) {
+            $total += (float) ($sums[$memberId] ?? $sums[(string) $memberId] ?? 0);
+        }
+
+        return round($total, 2);
+    }
+
+    /**
      * Refresh this member's left and right ids for every pool they have seats in.
      * A new row stores every member on that side as 1,2,3.
      * An existing row keeps a side that already has ids. A blank side is filled from that seat's tree_id.

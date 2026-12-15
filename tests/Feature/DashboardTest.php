@@ -1193,7 +1193,7 @@ class DashboardTest extends TestCase
             ->assertSee('2x Matrix')
             ->assertDontSee('Auto Pool Wallet')
             ->assertDontSee('Pool name')
-            ->assertSee('Income')
+            ->assertSeeInOrder(['Left BV', 'Right BV', 'Income'])
             ->assertSeeInOrder(['Silver', 'Gold', 'Diamond', 'Total income'])
             ->assertSee('₹0.00');
 
@@ -1206,6 +1206,97 @@ class DashboardTest extends TestCase
         $this->assertDoesNotMatchRegularExpression(
             '/<a class="dash-subitem\s+is-active[^"]*" href="'.$silverUrl.'"/',
             $page->getContent(),
+        );
+    }
+
+    public function test_the_matrix_wallet_shows_left_and_right_business_volume(): void
+    {
+        $member = User::factory()->create();
+        $left = User::factory()->create();
+        $deep = User::factory()->create();
+        $right = User::factory()->create();
+        $goldLeft = User::factory()->create();
+        $outside = User::factory()->create();
+
+        UserAutoPoolTree::factory()->create([
+            'user_id' => $member->id,
+            'tree_id' => $left->id,
+            'position' => UserAutoPoolTree::POSITION_ONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->create([
+            'user_id' => $left->id,
+            'tree_id' => $deep->id,
+            'position' => UserAutoPoolTree::POSITION_ONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->positionTwo()->create([
+            'user_id' => $member->id,
+            'tree_id' => $right->id,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->gold()->create([
+            'user_id' => $member->id,
+            'tree_id' => $goldLeft->id,
+            'position' => UserAutoPoolTree::POSITION_ONE,
+        ]);
+
+        Order::factory()->for($left)->create([
+            'status' => 'confirmed',
+            'total_bv' => 100,
+        ]);
+        Order::factory()->for($left)->create([
+            'status' => 'paid',
+            'total_bv' => 25,
+        ]);
+        Order::factory()->for($left)->create([
+            'status' => 'pending',
+            'total_bv' => 999,
+        ]);
+        Order::factory()->for($deep)->create([
+            'status' => 'confirmed',
+            'total_bv' => 40,
+        ]);
+        Order::factory()->for($right)->create([
+            'status' => 'confirmed',
+            'total_bv' => 70,
+        ]);
+        Order::factory()->for($member)->create([
+            'status' => 'confirmed',
+            'total_bv' => 500,
+        ]);
+        Order::factory()->for($goldLeft)->create([
+            'status' => 'confirmed',
+            'total_bv' => 15,
+        ]);
+        Order::factory()->for($outside)->create([
+            'status' => 'confirmed',
+            'total_bv' => 800,
+        ]);
+
+        $page = $this->actingAs($member)
+            ->get('/user/autopool/wallet')
+            ->assertOk()
+            ->assertDontSee('999.00')
+            ->assertDontSee('800.00')
+            ->assertDontSee('500.00');
+        $content = $page->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/Silver<\/td>\s*<td>165\.00<\/td>\s*<td>70\.00<\/td>/',
+            $content,
+        );
+        $this->assertMatchesRegularExpression(
+            '/Gold<\/td>\s*<td>15\.00<\/td>\s*<td>0\.00<\/td>/',
+            $content,
+        );
+        $this->assertMatchesRegularExpression(
+            '/Diamond<\/td>\s*<td>0\.00<\/td>\s*<td>0\.00<\/td>/',
+            $content,
+        );
+        $this->assertMatchesRegularExpression(
+            '/Total income<\/th>\s*<td>180\.00<\/td>\s*<td>70\.00<\/td>/',
+            $content,
         );
     }
 }

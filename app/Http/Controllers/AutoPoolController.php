@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\UserAutoPoolMemberList;
 use App\Models\UserAutoPoolTree;
 use App\Support\Impersonation;
 use Illuminate\Http\Request;
@@ -57,16 +58,34 @@ class AutoPoolController extends Controller
         $user = Impersonation::account($request);
         abort_unless($user instanceof User, 403);
 
+        $volumes = UserAutoPoolMemberList::sideBusinessVolumes($user);
         $rows = [
-            ['name' => 'Silver', 'income' => 0.0],
-            ['name' => 'Gold', 'income' => 0.0],
-            ['name' => 'Diamond', 'income' => 0.0],
+            [
+                'name' => 'Silver',
+                'left_bv' => $volumes[UserAutoPoolTree::POOL_SILVER]['left'],
+                'right_bv' => $volumes[UserAutoPoolTree::POOL_SILVER]['right'],
+                'income' => 0.0,
+            ],
+            [
+                'name' => 'Gold',
+                'left_bv' => $volumes[UserAutoPoolTree::POOL_GOLD]['left'],
+                'right_bv' => $volumes[UserAutoPoolTree::POOL_GOLD]['right'],
+                'income' => 0.0,
+            ],
+            [
+                'name' => 'Diamond',
+                'left_bv' => $volumes[UserAutoPoolTree::POOL_DIAMOND]['left'],
+                'right_bv' => $volumes[UserAutoPoolTree::POOL_DIAMOND]['right'],
+                'income' => 0.0,
+            ],
         ];
 
         return view('dashboard.autopool-wallet', [
             'heading' => '2x Matrix Wallet',
             'user' => $user,
             'rows' => $rows,
+            'leftTotal' => round(array_sum(array_column($rows, 'left_bv')), 2),
+            'rightTotal' => round(array_sum(array_column($rows, 'right_bv')), 2),
             'total' => round(array_sum(array_column($rows, 'income')), 2),
         ]);
     }
