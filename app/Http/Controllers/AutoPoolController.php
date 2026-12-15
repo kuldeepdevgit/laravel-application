@@ -59,26 +59,25 @@ class AutoPoolController extends Controller
         abort_unless($user instanceof User, 403);
 
         $volumes = UserAutoPoolMemberList::sideBusinessVolumes($user);
-        $rows = [
-            [
-                'name' => 'Silver',
-                'left_bv' => $volumes[UserAutoPoolTree::POOL_SILVER]['left'],
-                'right_bv' => $volumes[UserAutoPoolTree::POOL_SILVER]['right'],
-                'income' => 0.0,
-            ],
-            [
-                'name' => 'Gold',
-                'left_bv' => $volumes[UserAutoPoolTree::POOL_GOLD]['left'],
-                'right_bv' => $volumes[UserAutoPoolTree::POOL_GOLD]['right'],
-                'income' => 0.0,
-            ],
-            [
-                'name' => 'Diamond',
-                'left_bv' => $volumes[UserAutoPoolTree::POOL_DIAMOND]['left'],
-                'right_bv' => $volumes[UserAutoPoolTree::POOL_DIAMOND]['right'],
-                'income' => 0.0,
-            ],
-        ];
+        $rows = [];
+
+        foreach ([
+            UserAutoPoolTree::POOL_SILVER => 'Silver',
+            UserAutoPoolTree::POOL_GOLD => 'Gold',
+            UserAutoPoolTree::POOL_DIAMOND => 'Diamond',
+        ] as $pool => $name) {
+            $leftBv = $volumes[$pool]['left'];
+            $rightBv = $volumes[$pool]['right'];
+            $income = UserAutoPoolMemberList::matchingIncome($leftBv, $rightBv);
+            $rows[] = [
+                'name' => $name,
+                'left_bv' => $leftBv,
+                'right_bv' => $rightBv,
+                'income' => $income['total'],
+                'self_income' => $income['self'],
+                'sponsor_income' => $income['sponsor'],
+            ];
+        }
 
         return view('dashboard.autopool-wallet', [
             'heading' => '2x Matrix Wallet',
@@ -87,6 +86,8 @@ class AutoPoolController extends Controller
             'leftTotal' => round(array_sum(array_column($rows, 'left_bv')), 2),
             'rightTotal' => round(array_sum(array_column($rows, 'right_bv')), 2),
             'total' => round(array_sum(array_column($rows, 'income')), 2),
+            'selfTotal' => round(array_sum(array_column($rows, 'self_income')), 2),
+            'sponsorTotal' => round(array_sum(array_column($rows, 'sponsor_income')), 2),
         ]);
     }
 

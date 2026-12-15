@@ -141,6 +141,24 @@ class UserAutoPoolMemberList extends Model
     }
 
     /**
+     * Matching income is 4% of the smaller side.
+     * Self income is four fifths of that total. Sponsor income is the remaining fifth.
+     *
+     * @return array{total: float, self: float, sponsor: float}
+     */
+    public static function matchingIncome(float $leftBv, float $rightBv): array
+    {
+        $total = round(min($leftBv, $rightBv) * 0.04, 2);
+        $self = round($total * 4 / 5, 2);
+
+        return [
+            'total' => $total,
+            'self' => $self,
+            'sponsor' => round($total - $self, 2),
+        ];
+    }
+
+    /**
      * Refresh this member's left and right ids for every pool they have seats in.
      * A new row stores every member on that side as 1,2,3.
      * An existing row keeps a side that already has ids. A blank side is filled from that seat's tree_id.

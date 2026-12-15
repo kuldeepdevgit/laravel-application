@@ -14,7 +14,9 @@
                         <th scope="col">2x Matrix</th>
                         <th scope="col">Left BV</th>
                         <th scope="col">Right BV</th>
-                        <th scope="col">Income</th>
+                        <th scope="col">Total Income</th>
+                        <th scope="col">Self Income</th>
+                        <th scope="col">Sponsor Income</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -24,15 +26,19 @@
                             <td>{{ number_format((float) $row['left_bv'], 2) }}</td>
                             <td>{{ number_format((float) $row['right_bv'], 2) }}</td>
                             <td>₹{{ number_format((float) $row['income'], 2) }}</td>
+                            <td>₹{{ number_format((float) $row['self_income'], 2) }}</td>
+                            <td>₹{{ number_format((float) $row['sponsor_income'], 2) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
                 <tfoot>
                     <tr>
-                        <th scope="row">Total income</th>
+                        <th scope="row">Total</th>
                         <td>{{ number_format((float) $leftTotal, 2) }}</td>
                         <td>{{ number_format((float) $rightTotal, 2) }}</td>
                         <td>₹{{ number_format((float) $total, 2) }}</td>
+                        <td>₹{{ number_format((float) $selfTotal, 2) }}</td>
+                        <td>₹{{ number_format((float) $sponsorTotal, 2) }}</td>
                     </tr>
                 </tfoot>
             </table>
