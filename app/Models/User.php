@@ -91,9 +91,7 @@ class User extends Authenticatable
 
     public function isSuperAdmin(): bool
     {
-        return (int) $this->getKey() === 1
-            && $this->email === 'superadmin@software.com'
-            && $this->user_role === 'super_admin';
+        return $this->user_role === 'super_admin';
     }
 
     public static function isValidSponsor(string $sponsorName): bool

@@ -94,16 +94,34 @@ class AdminTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_the_super_admin_identity_must_match_id_email_and_role(): void
+    public function test_any_account_with_the_super_admin_role_can_open_the_admin_panel(): void
     {
-        $wrongEmail = User::factory()->create([
-            'email' => 'other@software.com',
+        User::factory()->create();
+
+        $admin = User::factory()->create([
+            'email' => 'desk@example.com',
+            'password' => 'password1',
             'user_role' => 'super_admin',
         ]);
 
-        $this->assertSame(1, $wrongEmail->id);
-        $this->assertFalse($wrongEmail->isSuperAdmin());
-        $this->actingAs($wrongEmail)->get('/admin')->assertForbidden();
+        $this->assertNotSame(1, $admin->id);
+        $this->assertNotSame('superadmin@software.com', $admin->email);
+        $this->assertTrue($admin->isSuperAdmin());
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertOk();
+
+        $this->actingAs($admin)
+            ->get('/dashboard')
+            ->assertRedirect('/admin');
+
+        $this->post('/logout');
+
+        $this->post('/login', [
+            'email' => 'desk@example.com',
+            'password' => 'password1',
+        ])->assertRedirect('/admin');
     }
 
     public function test_the_matching_email_is_not_enough_without_the_super_admin_role(): void
@@ -117,20 +135,6 @@ class AdminTest extends TestCase
         $this->assertFalse($wrongRole->isSuperAdmin());
         $this->actingAs($wrongRole)->get('/admin')->assertForbidden();
         $this->actingAs($wrongRole)->get('/dashboard')->assertOk()->assertDontSee('Category')->assertDontSee('Company');
-    }
-
-    public function test_a_later_account_with_the_same_email_shape_is_not_the_super_admin(): void
-    {
-        User::factory()->create();
-
-        $imposter = User::factory()->create([
-            'email' => 'superadmin@software.com',
-            'user_role' => 'super_admin',
-        ]);
-
-        $this->assertNotSame(1, $imposter->id);
-        $this->assertFalse($imposter->isSuperAdmin());
-        $this->actingAs($imposter)->get('/admin')->assertForbidden();
     }
 
     public function test_the_super_admin_sees_the_admin_layout_and_category(): void
