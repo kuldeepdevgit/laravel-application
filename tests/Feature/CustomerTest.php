@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -444,5 +445,102 @@ class CustomerTest extends TestCase
             ->assertForbidden();
 
         $this->assertFalse($admin->refresh()->isFranchise());
+    }
+
+    public function test_an_admin_sees_only_users_from_their_company(): void
+    {
+        $home = Company::factory()->create([
+            'name' => 'Green Smart India',
+            'website' => 'https://www.gsihomeshop.com',
+        ]);
+        $leverage = Company::factory()->create([
+            'name' => 'The Leverage Biz',
+            'website' => 'https://www.theleveragebiz.com',
+        ]);
+
+        $homeAdmin = User::factory()->superAdmin()->create([
+            'company_id' => $home->id,
+        ]);
+        $leverageAdmin = User::factory()->create([
+            'name' => 'Leverage Admin',
+            'user_name' => 'LVB1000001',
+            'email' => 'admin@theleveragebiz.com',
+            'user_role' => 'super_admin',
+            'company_id' => $leverage->id,
+        ]);
+        $homeMember = User::factory()->franchise()->create([
+            'name' => 'Home Member',
+            'user_name' => 'GSI2000002',
+            'email' => 'home@example.com',
+            'company_id' => $home->id,
+        ]);
+        User::factory()->create([
+            'name' => 'Second Home Member',
+            'user_name' => 'GSI2000003',
+            'email' => 'second-home@example.com',
+            'company_id' => $home->id,
+        ]);
+        $leverageMember = User::factory()->create([
+            'name' => 'Leverage Member',
+            'user_name' => 'LVB2000002',
+            'email' => 'leverage@example.com',
+            'company_id' => $leverage->id,
+        ]);
+
+        $this->actingAs($homeAdmin)
+            ->get('/admin/customers')
+            ->assertOk()
+            ->assertSee('Home Member')
+            ->assertSee('Second Home Member')
+            ->assertSee('superadmin@software.com')
+            ->assertDontSee('Leverage Member')
+            ->assertDontSee('Leverage Admin')
+            ->assertDontSee('admin@theleveragebiz.com');
+
+        $this->actingAs($homeAdmin)
+            ->get('/admin/customers?q=Leverage')
+            ->assertOk()
+            ->assertSee('No matches')
+            ->assertDontSee('Leverage Member');
+
+        $this->actingAs($homeAdmin)
+            ->get('/admin/franchises')
+            ->assertOk()
+            ->assertSee('Home Member')
+            ->assertDontSee('Leverage Member');
+
+        $this->actingAs($homeAdmin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSeeInOrder(['Customers', '3'])
+            ->assertSeeInOrder(['Franchise members', '1']);
+
+        $this->actingAs($leverageAdmin)
+            ->get('/admin/customers')
+            ->assertOk()
+            ->assertSee('Leverage Member')
+            ->assertSee('Leverage Admin')
+            ->assertDontSee('Home Member')
+            ->assertDontSee('superadmin@software.com');
+
+        $this->actingAs($leverageAdmin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSeeInOrder(['Customers', '2'])
+            ->assertSeeInOrder(['Franchise members', '0']);
+
+        $this->actingAs($homeAdmin)
+            ->get('/admin/customers/'.$leverageMember->id.'/edit')
+            ->assertNotFound();
+
+        $this->actingAs($homeAdmin)
+            ->post('/admin/customers/'.$leverageMember->id.'/login')
+            ->assertNotFound();
+
+        $this->actingAs($leverageAdmin)
+            ->post('/admin/customers/'.$homeMember->id.'/franchise')
+            ->assertNotFound();
+
+        $this->assertTrue($homeMember->refresh()->isFranchise());
     }
 }

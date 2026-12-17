@@ -14,13 +14,16 @@ class AdminController extends Controller
 {
     public function index(): View
     {
+        $admin = auth()->user();
+        $companyId = $admin instanceof User ? $admin->company_id : null;
+
         return view('admin.index', [
             'productCount' => Product::query()->count(),
             'categoryCount' => Category::query()->count(),
             'companyCount' => Company::query()->count(),
             'bannerCount' => Banner::query()->count(),
-            'customerCount' => User::query()->count(),
-            'franchiseCount' => User::query()->where('is_franchise', true)->count(),
+            'customerCount' => User::query()->inCompany($companyId)->count(),
+            'franchiseCount' => User::query()->inCompany($companyId)->where('is_franchise', true)->count(),
             'orderCount' => Order::query()->count(),
         ]);
     }

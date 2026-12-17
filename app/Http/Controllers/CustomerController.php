@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Support\Impersonation;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -14,7 +15,7 @@ class CustomerController extends Controller
     public function index(Request $request): View
     {
         $search = trim($request->string('q')->toString());
-        $customers = User::query()
+        $customers = $this->companyUsers($request)
             ->when($search !== '', function ($query) use ($search): void {
                 $like = '%'.addcslashes($search, '%_\\').'%';
                 $query->where(function ($inner) use ($like): void {
@@ -32,14 +33,14 @@ class CustomerController extends Controller
         return view('admin.customers.index', [
             'customers' => $customers,
             'search' => $search,
-            'total' => User::query()->count(),
+            'total' => $this->companyUsers($request)->count(),
         ]);
     }
 
     public function franchises(Request $request): View
     {
         $search = trim($request->string('q')->toString());
-        $members = User::query()
+        $members = $this->companyUsers($request)
             ->where('is_franchise', true)
             ->when($search !== '', function ($query) use ($search): void {
                 $like = '%'.addcslashes($search, '%_\\').'%';
@@ -58,12 +59,13 @@ class CustomerController extends Controller
         return view('admin.franchises.index', [
             'members' => $members,
             'search' => $search,
-            'total' => User::query()->where('is_franchise', true)->count(),
+            'total' => $this->companyUsers($request)->where('is_franchise', true)->count(),
         ]);
     }
 
-    public function toggleFranchise(User $user): RedirectResponse
+    public function toggleFranchise(Request $request, User $user): RedirectResponse
     {
+        $this->ensureSameCompany($request, $user);
         abort_if($user->isSuperAdmin(), 403);
 
         $user->update([
@@ -78,8 +80,10 @@ class CustomerController extends Controller
         );
     }
 
-    public function edit(User $user): View
+    public function edit(Request $request, User $user): View
     {
+        $this->ensureSameCompany($request, $user);
+
         return view('admin.customers.edit', [
             'customer' => $user,
         ]);
@@ -87,6 +91,7 @@ class CustomerController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        $this->ensureSameCompany($request, $user);
         $data = $this->validated($request, $user);
         $password = $data['password'] ?? null;
         unset($data['password']);
@@ -108,6 +113,7 @@ class CustomerController extends Controller
 
     public function login(Request $request, User $user): RedirectResponse
     {
+        $this->ensureSameCompany($request, $user);
         $admin = $request->user();
         abort_unless($admin instanceof User && $admin->isSuperAdmin(), 403);
         abort_if($user->isSuperAdmin(), 403);
@@ -166,5 +172,23 @@ class CustomerController extends Controller
             'phone_number.regex' => 'Enter a valid phone number.',
             'usdt_bep20.regex' => 'Enter a USDT BEP 20 address.',
         ]);
+    }
+
+    /**
+     * @return Builder<User>
+     */
+    private function companyUsers(Request $request): Builder
+    {
+        $admin = $request->user();
+        abort_unless($admin instanceof User, 403);
+
+        return User::query()->inCompany($admin->company_id);
+    }
+
+    private function ensureSameCompany(Request $request, User $user): void
+    {
+        $admin = $request->user();
+
+        abort_unless($admin instanceof User && $admin->belongsToSameCompany($user), 404);
     }
 }

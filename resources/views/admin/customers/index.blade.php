@@ -35,7 +35,7 @@
             @else
                 <section class="panel">
                     <h2>Customers</h2>
-                    <p class="text-secondary">Every account is listed here. Edit a customer, make them a franchise member, or sign in as that customer.</p>
+                    <p class="text-secondary">Every account in your company is listed here. Edit a customer, make them a franchise member, or sign in as that customer.</p>
 
                     <div class="table-responsive">
                         <table class="table table-bordered align-middle mb-0 team-table customer-table">

@@ -94,6 +94,26 @@ class User extends Authenticatable
         return $this->user_role === 'super_admin';
     }
 
+    /**
+     * Accounts that belong to one company.
+     *
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    public function scopeInCompany(Builder $query, ?int $companyId): Builder
+    {
+        if ($companyId === null) {
+            return $query->whereNull('company_id');
+        }
+
+        return $query->where($query->qualifyColumn('company_id'), $companyId);
+    }
+
+    public function belongsToSameCompany(self $other): bool
+    {
+        return $this->company_id === $other->company_id;
+    }
+
     public static function isValidSponsor(string $sponsorName): bool
     {
         return static::findSponsor($sponsorName) instanceof self;
