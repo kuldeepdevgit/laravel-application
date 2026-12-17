@@ -8,6 +8,7 @@ use App\Models\OrderItem;
 use App\Models\Package;
 use App\Models\Product;
 use App\Models\User;
+use App\Models\UserAutoPoolMemberList;
 use App\Models\UserAutoPoolTree;
 use App\Models\UserMatchingBinaryAbTree;
 use App\Models\UserMatchingDailyClosing;
@@ -1193,7 +1194,7 @@ class DashboardTest extends TestCase
             ->assertSee('2x Matrix')
             ->assertDontSee('Auto Pool Wallet')
             ->assertDontSee('Pool name')
-            ->assertSeeInOrder(['Left BV', 'Right BV', 'Total Income', 'Self Income', 'Sponsor Income'])
+            ->assertSeeInOrder(['Left Member', 'Right Member', 'Left BV', 'Right BV', 'Total Income', 'Self Income', 'Sponsor Income'])
             ->assertSeeInOrder(['Silver', 'Gold', 'Diamond', 'Total'])
             ->assertSee('₹0.00');
 
@@ -1273,6 +1274,23 @@ class DashboardTest extends TestCase
             'status' => 'confirmed',
             'total_bv' => 800,
         ]);
+        UserAutoPoolMemberList::factory()->create([
+            'user_id' => $member->id,
+            'left_side_member' => $left->id.','.$deep->id.','.$outside->id,
+            'right_side_member' => (string) $right->id,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolMemberList::factory()->create([
+            'user_id' => $member->id,
+            'left_side_member' => $left->id.','.$deep->id,
+            'right_side_member' => (string) $right->id,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolMemberList::factory()->gold()->create([
+            'user_id' => $member->id,
+            'left_side_member' => (string) $goldLeft->id,
+            'right_side_member' => null,
+        ]);
 
         $page = $this->actingAs($member)
             ->get('/user/autopool/wallet')
@@ -1283,19 +1301,19 @@ class DashboardTest extends TestCase
         $content = $page->getContent();
 
         $this->assertMatchesRegularExpression(
-            '/Silver<\/td>\s*<td>165\.00<\/td>\s*<td>70\.00<\/td>\s*<td>₹2\.80<\/td>\s*<td>₹2\.24<\/td>\s*<td>₹0\.56<\/td>/',
+            '/Silver<\/td>\s*<td>3<\/td>\s*<td>1<\/td>\s*<td>165\.00<\/td>\s*<td>70\.00<\/td>\s*<td>₹2\.80<\/td>\s*<td>₹2\.24<\/td>\s*<td>₹0\.56<\/td>/',
             $content,
         );
         $this->assertMatchesRegularExpression(
-            '/Gold<\/td>\s*<td>15\.00<\/td>\s*<td>0\.00<\/td>\s*<td>₹0\.00<\/td>\s*<td>₹0\.00<\/td>\s*<td>₹0\.00<\/td>/',
+            '/Gold<\/td>\s*<td>1<\/td>\s*<td>0<\/td>\s*<td>15\.00<\/td>\s*<td>0\.00<\/td>\s*<td>₹0\.00<\/td>\s*<td>₹0\.00<\/td>\s*<td>₹0\.00<\/td>/',
             $content,
         );
         $this->assertMatchesRegularExpression(
-            '/Diamond<\/td>\s*<td>0\.00<\/td>\s*<td>0\.00<\/td>\s*<td>₹0\.00<\/td>\s*<td>₹0\.00<\/td>\s*<td>₹0\.00<\/td>/',
+            '/Diamond<\/td>\s*<td>0<\/td>\s*<td>0<\/td>\s*<td>0\.00<\/td>\s*<td>0\.00<\/td>\s*<td>₹0\.00<\/td>\s*<td>₹0\.00<\/td>\s*<td>₹0\.00<\/td>/',
             $content,
         );
         $this->assertMatchesRegularExpression(
-            '/Total<\/th>\s*<td>180\.00<\/td>\s*<td>70\.00<\/td>\s*<td>₹2\.80<\/td>\s*<td>₹2\.24<\/td>\s*<td>₹0\.56<\/td>/',
+            '/Total<\/th>\s*<td>4<\/td>\s*<td>1<\/td>\s*<td>180\.00<\/td>\s*<td>70\.00<\/td>\s*<td>₹2\.80<\/td>\s*<td>₹2\.24<\/td>\s*<td>₹0\.56<\/td>/',
             $content,
         );
     }

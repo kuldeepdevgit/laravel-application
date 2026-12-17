@@ -56,6 +56,77 @@ class UserAutoPoolMemberList extends Model
     }
 
     /**
+     * Member totals stored on this account's auto pool lists.
+     * Each side is a comma-separated id list such as 1,2,3. The same id is counted once per side.
+     *
+     * @return array<int, array{left: int, right: int}>
+     */
+    public static function sideMemberCounts(User $user): array
+    {
+        $ids = [];
+
+        foreach (UserAutoPoolTree::POOLS as $pool) {
+            $ids[$pool] = [
+                'left' => [],
+                'right' => [],
+            ];
+        }
+
+        $lists = static::query()
+            ->where('user_id', $user->getKey())
+            ->get(['pool_type', 'left_side_member', 'right_side_member']);
+
+        foreach ($lists as $list) {
+            $pool = (int) $list->pool_type;
+
+            if (! isset($ids[$pool])) {
+                continue;
+            }
+
+            foreach (static::memberIds($list->left_side_member) as $memberId) {
+                $ids[$pool]['left'][$memberId] = true;
+            }
+
+            foreach (static::memberIds($list->right_side_member) as $memberId) {
+                $ids[$pool]['right'][$memberId] = true;
+            }
+        }
+
+        $counts = [];
+
+        foreach (UserAutoPoolTree::POOLS as $pool) {
+            $counts[$pool] = [
+                'left' => count($ids[$pool]['left']),
+                'right' => count($ids[$pool]['right']),
+            ];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private static function memberIds(?string $value): array
+    {
+        if (blank($value)) {
+            return [];
+        }
+
+        $ids = [];
+
+        foreach (explode(',', $value) as $part) {
+            $memberId = (int) trim($part);
+
+            if ($memberId > 0) {
+                $ids[] = $memberId;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
      * Paid and confirmed order BV on the left and right of each pool.
      * Sides are walked from the live 2x matrix, the same way a new member-list row is filled.
      *
@@ -161,7 +232,7 @@ class UserAutoPoolMemberList extends Model
     /**
      * Refresh this member's left and right ids for every pool they have seats in.
      * A new row stores every member on that side as 1,2,3.
-     * An existing row keeps a side that already has ids. A blank side is filled from that seat's tree_id.
+     * An existing row is updated to the same current lists.
      */
     public static function syncFor(User $user): void
     {
@@ -186,60 +257,29 @@ class UserAutoPoolMemberList extends Model
             return;
         }
 
+        $seen = [];
+        $values = [
+            'left_side_member' => static::formatIds(static::sideMemberIds($ownerId, UserAutoPoolTree::POSITION_ONE, $seats, $seen)),
+            'right_side_member' => static::formatIds(static::sideMemberIds($ownerId, UserAutoPoolTree::POSITION_TWO, $seats, $seen)),
+        ];
         $lists = static::query()
             ->where('user_id', $ownerId)
             ->where('pool_type', $pool)
             ->get();
 
         if ($lists->isEmpty()) {
-            $seen = [];
             static::query()->create([
                 'user_id' => $ownerId,
                 'pool_type' => $pool,
-                'left_side_member' => static::formatIds(static::sideMemberIds($ownerId, UserAutoPoolTree::POSITION_ONE, $seats, $seen)),
-                'right_side_member' => static::formatIds(static::sideMemberIds($ownerId, UserAutoPoolTree::POSITION_TWO, $seats, $seen)),
+                ...$values,
             ]);
 
             return;
         }
 
         foreach ($lists as $list) {
-            $values = [];
-
-            if (blank($list->left_side_member)) {
-                $treeId = static::directTreeId($ownerId, UserAutoPoolTree::POSITION_ONE, $seats);
-
-                if ($treeId !== null) {
-                    $values['left_side_member'] = (string) $treeId;
-                }
-            }
-
-            if (blank($list->right_side_member)) {
-                $treeId = static::directTreeId($ownerId, UserAutoPoolTree::POSITION_TWO, $seats);
-
-                if ($treeId !== null) {
-                    $values['right_side_member'] = (string) $treeId;
-                }
-            }
-
-            if ($values !== []) {
-                $list->update($values);
-            }
+            $list->update($values);
         }
-    }
-
-    /**
-     * @param  Collection<int, Collection<int, UserAutoPoolTree>>  $seats
-     */
-    private static function directTreeId(int $ownerId, int $position, Collection $seats): ?int
-    {
-        $seat = $seats->get($ownerId, collect())->unique('position')->keyBy('position')->get($position);
-
-        if (! $seat instanceof UserAutoPoolTree || (int) $seat->tree_id === UserAutoPoolTree::TREE_NONE) {
-            return null;
-        }
-
-        return (int) $seat->tree_id;
     }
 
     /**

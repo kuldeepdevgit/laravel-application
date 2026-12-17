@@ -59,6 +59,7 @@ class AutoPoolController extends Controller
         abort_unless($user instanceof User, 403);
 
         $volumes = UserAutoPoolMemberList::sideBusinessVolumes($user);
+        $members = UserAutoPoolMemberList::sideMemberCounts($user);
         $rows = [];
 
         foreach ([
@@ -71,6 +72,8 @@ class AutoPoolController extends Controller
             $income = UserAutoPoolMemberList::matchingIncome($leftBv, $rightBv);
             $rows[] = [
                 'name' => $name,
+                'left_members' => $members[$pool]['left'],
+                'right_members' => $members[$pool]['right'],
                 'left_bv' => $leftBv,
                 'right_bv' => $rightBv,
                 'income' => $income['total'],
@@ -83,6 +86,8 @@ class AutoPoolController extends Controller
             'heading' => '2x Matrix Wallet',
             'user' => $user,
             'rows' => $rows,
+            'leftMemberTotal' => array_sum(array_column($rows, 'left_members')),
+            'rightMemberTotal' => array_sum(array_column($rows, 'right_members')),
             'leftTotal' => round(array_sum(array_column($rows, 'left_bv')), 2),
             'rightTotal' => round(array_sum(array_column($rows, 'right_bv')), 2),
             'total' => round(array_sum(array_column($rows, 'income')), 2),

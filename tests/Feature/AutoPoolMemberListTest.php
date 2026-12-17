@@ -128,34 +128,14 @@ class AutoPoolMemberListTest extends TestCase
         $this->assertSame(2, UserAutoPoolMemberList::query()->where('user_id', $member->id)->count());
         $this->assertDatabaseHas('user_auto_pool_member_list', [
             'user_id' => $member->id,
-            'left_side_member' => '99',
-            'right_side_member' => '98',
-            'pool_type' => UserAutoPoolTree::POOL_SILVER,
-        ]);
-
-        UserAutoPoolMemberList::query()
-            ->where('user_id', $member->id)
-            ->where('pool_type', UserAutoPoolTree::POOL_SILVER)
-            ->update([
-                'left_side_member' => null,
-                'right_side_member' => null,
-            ]);
-
-        $this->post('/logout');
-        $this->post('/login', [
-            'email' => $member->email,
-            'password' => 'password1',
-        ])->assertRedirect('/dashboard');
-
-        $this->assertDatabaseHas('user_auto_pool_member_list', [
-            'user_id' => $member->id,
-            'left_side_member' => (string) $left->id,
+            'left_side_member' => $left->id.','.$deep->id,
             'right_side_member' => (string) $right->id,
             'pool_type' => UserAutoPoolTree::POOL_SILVER,
         ]);
         $this->assertDatabaseMissing('user_auto_pool_member_list', [
             'user_id' => $member->id,
-            'left_side_member' => $left->id.','.$deep->id,
+            'left_side_member' => '99',
+            'right_side_member' => '98',
             'pool_type' => UserAutoPoolTree::POOL_SILVER,
         ]);
 
@@ -169,6 +149,14 @@ class AutoPoolMemberListTest extends TestCase
         $this->assertNull($gold->right_side_member);
         $this->assertSame(0, UserAutoPoolMemberList::query()->where('pool_type', UserAutoPoolTree::POOL_DIAMOND)->count());
 
+        $underRight = User::factory()->create();
+        UserAutoPoolTree::factory()->create([
+            'user_id' => $right->id,
+            'tree_id' => $underRight->id,
+            'position' => UserAutoPoolTree::POSITION_ONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+
         $this->post('/logout');
         $this->post('/login', [
             'email' => $member->email,
@@ -176,6 +164,12 @@ class AutoPoolMemberListTest extends TestCase
         ])->assertRedirect('/dashboard');
 
         $this->assertSame(2, UserAutoPoolMemberList::query()->where('user_id', $member->id)->count());
+        $this->assertDatabaseHas('user_auto_pool_member_list', [
+            'user_id' => $member->id,
+            'left_side_member' => $left->id.','.$deep->id,
+            'right_side_member' => $right->id.','.$underRight->id,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
 
         $this->post('/logout');
         $this->post('/login', [
