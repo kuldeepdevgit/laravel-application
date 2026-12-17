@@ -184,4 +184,44 @@ class AutoPoolMemberListTest extends TestCase
             'pool_type' => UserAutoPoolTree::POOL_SILVER,
         ]);
     }
+
+    public function test_the_wallet_adds_members_under_a_saved_right_side(): void
+    {
+        $member = User::factory()->create();
+        $right = User::factory()->create();
+        $underRight = User::factory()->create();
+
+        UserAutoPoolTree::factory()->positionTwo()->create([
+            'user_id' => $member->id,
+            'tree_id' => $right->id,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->create([
+            'user_id' => $right->id,
+            'tree_id' => $underRight->id,
+            'position' => UserAutoPoolTree::POSITION_ONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolTree::factory()->positionTwo()->create([
+            'user_id' => $right->id,
+            'tree_id' => UserAutoPoolTree::TREE_NONE,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+        UserAutoPoolMemberList::factory()->create([
+            'user_id' => $member->id,
+            'left_side_member' => null,
+            'right_side_member' => (string) $right->id,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+
+        $this->actingAs($member)
+            ->get('/user/autopool/wallet')
+            ->assertOk();
+
+        $this->assertDatabaseHas('user_auto_pool_member_list', [
+            'user_id' => $member->id,
+            'right_side_member' => $right->id.','.$underRight->id,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+    }
 }

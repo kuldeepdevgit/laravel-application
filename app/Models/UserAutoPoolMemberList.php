@@ -163,7 +163,7 @@ class UserAutoPoolMemberList extends Model
     /**
      * Refresh this member's left and right ids for every pool they have seats in.
      * A new row stores every member on that side as 1,2,3.
-     * An existing row is updated to the same current lists.
+     * A side that already has ids, such as 5, is expanded with everyone under those ids in the same pool.
      */
     public static function syncFor(User $user): void
     {

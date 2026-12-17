@@ -58,6 +58,7 @@ class AutoPoolController extends Controller
         $user = Impersonation::account($request);
         abort_unless($user instanceof User, 403);
 
+        UserAutoPoolMemberList::syncFor($user);
         $members = UserAutoPoolMemberList::sideMemberCounts($user);
         $rows = [];
 
