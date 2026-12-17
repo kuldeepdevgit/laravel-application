@@ -12,8 +12,8 @@
                 <thead>
                     <tr>
                         <th scope="col">2x Matrix</th>
-                        <th scope="col">Left Member</th>
-                        <th scope="col">Right Member</th>
+                        <th scope="col">Total Left BV</th>
+                        <th scope="col">Total Right BV</th>
                         <th scope="col">Total Income</th>
                         <th scope="col">Self Income</th>
                         <th scope="col">Sponsor Income</th>

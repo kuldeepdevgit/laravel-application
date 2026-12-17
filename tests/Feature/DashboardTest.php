@@ -1194,9 +1194,7 @@ class DashboardTest extends TestCase
             ->assertSee('2x Matrix')
             ->assertDontSee('Auto Pool Wallet')
             ->assertDontSee('Pool name')
-            ->assertSeeInOrder(['Left Member', 'Right Member', 'Total Income', 'Self Income', 'Sponsor Income'])
-            ->assertDontSee('Left BV')
-            ->assertDontSee('Right BV')
+            ->assertSeeInOrder(['Total Left BV', 'Total Right BV', 'Total Income', 'Self Income', 'Sponsor Income'])
             ->assertSeeInOrder(['Silver', 'Gold', 'Diamond', 'Total'])
             ->assertSee('₹0.00');
 
