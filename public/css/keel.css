@@ -209,6 +209,34 @@ button.menu-btn {
 .field input:focus,
 .field select:focus { outline: 2px solid rgba(122, 92, 255, 0.7); outline-offset: 1px; }
 
+.password-field { position: relative; }
+
+.password-field input { padding-right: 2.75rem; }
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #c3b6ff;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+  color: white;
+  background: rgba(122, 92, 255, 0.22);
+}
+
 .field-error { margin: 0; color: #ffb4c0; font-size: 0.85rem; }
 
 .check {

@@ -17,7 +17,7 @@ class AuthTest extends TestCase
 
     public function test_login_register_and_forgot_pages_are_available(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Forgot password?')->assertSee('Create an account')->assertSee('Green Smart India E Services')->assertSee('images/green-smart-india.png', false)->assertDontSee('>Feature<', false)->assertDontSee('>FAQ<', false)->assertDontSee('>Docs<', false)->assertDontSee('>Buy<', false);
+        $this->get('/login')->assertOk()->assertSee('Forgot password?')->assertSee('Create an account')->assertSee('Show password')->assertSee('bi-eye', false)->assertSee('Green Smart India E Services')->assertSee('images/green-smart-india.png', false)->assertDontSee('>Feature<', false)->assertDontSee('>FAQ<', false)->assertDontSee('>Docs<', false)->assertDontSee('>Buy<', false);
         $this->get('/register')->assertOk()->assertSee('Create an account')->assertSee('Sponsor name')->assertSee('Phone number')->assertSee('Position')->assertSee('Left')->assertSee('Right')->assertSee('Green Smart India E Services')->assertSee('images/green-smart-india.png', false)->assertDontSee('Confirm password')->assertDontSee('>Feature<', false)->assertDontSee('>FAQ<', false)->assertDontSee('>Docs<', false)->assertDontSee('>Buy<', false);
         $this->get('/ai')->assertOk()->assertSee('>Feature<', false)->assertSee('>Pricing<', false)->assertSee('>FAQ<', false)->assertSee('>Docs<', false)->assertSee('>Buy<', false);
         $this->get('/forgot-password')->assertOk()->assertSee('Forgot password');

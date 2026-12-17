@@ -26,7 +26,12 @@
                 </div>
                 <div class="field">
                     <label for="password">Password</label>
-                    <input id="password" name="password" type="password" autocomplete="current-password" required>
+                    <div class="password-field">
+                        <input id="password" name="password" type="password" autocomplete="current-password" required>
+                        <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" aria-controls="password">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
                     @error('password')
                         <p class="field-error">{{ $message }}</p>
                     @enderror
@@ -45,3 +50,19 @@
         </div>
     </section>
 @endsection
+
+@push('scripts')
+    <script>
+        document.querySelectorAll('.password-toggle').forEach((button) => {
+            button.addEventListener('click', () => {
+                const input = document.getElementById(button.getAttribute('aria-controls'));
+                const showing = input.type === 'text';
+
+                input.type = showing ? 'password' : 'text';
+                button.setAttribute('aria-pressed', showing ? 'false' : 'true');
+                button.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+                button.querySelector('i').className = showing ? 'bi bi-eye' : 'bi bi-eye-slash';
+            });
+        });
+    </script>
+@endpush
