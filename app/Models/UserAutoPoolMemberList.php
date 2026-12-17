@@ -144,14 +144,14 @@ class UserAutoPoolMemberList extends Model
 
     /**
      * Matching income is 4% of the smaller side.
-     * Self income is four fifths of that total. Sponsor income is the remaining fifth.
+     * Self income and sponsor income each take half of that total.
      *
      * @return array{total: float, self: float, sponsor: float}
      */
     public static function matchingIncome(float $leftBv, float $rightBv): array
     {
         $total = round(min($leftBv, $rightBv) * 0.04, 2);
-        $self = round($total * 4 / 5, 2);
+        $self = round($total / 2, 2);
 
         return [
             'total' => $total,

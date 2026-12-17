@@ -1303,7 +1303,7 @@ class DashboardTest extends TestCase
         $content = $page->getContent();
 
         $this->assertMatchesRegularExpression(
-            '/Silver<\/td>\s*<td>1,350\.00<\/td>\s*<td>450\.00<\/td>\s*<td>₹18\.00<\/td>\s*<td>₹14\.40<\/td>\s*<td>₹3\.60<\/td>/',
+            '/Silver<\/td>\s*<td>1,350\.00<\/td>\s*<td>450\.00<\/td>\s*<td>₹18\.00<\/td>\s*<td>₹9\.00<\/td>\s*<td>₹9\.00<\/td>/',
             $content,
         );
         $this->assertMatchesRegularExpression(
@@ -1315,7 +1315,7 @@ class DashboardTest extends TestCase
             $content,
         );
         $this->assertMatchesRegularExpression(
-            '/Total<\/th>\s*<td>2,850\.00<\/td>\s*<td>450\.00<\/td>\s*<td>₹18\.00<\/td>\s*<td>₹14\.40<\/td>\s*<td>₹3\.60<\/td>/',
+            '/Total<\/th>\s*<td>2,850\.00<\/td>\s*<td>450\.00<\/td>\s*<td>₹18\.00<\/td>\s*<td>₹9\.00<\/td>\s*<td>₹9\.00<\/td>/',
             $content,
         );
     }
