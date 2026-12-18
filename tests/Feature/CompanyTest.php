@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Company;
 use App\Models\Template;
 use App\Models\User;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Http\UploadedFile;
@@ -120,6 +121,20 @@ class CompanyTest extends TestCase
 
         $this->assertSame('disabled', $company->fresh()->company_plan['matching_plan']);
         $this->assertSame('kept', $company->fresh()->company_plan['later_plan']);
+    }
+
+    public function test_a_leftover_company_plan_matching_column_is_removed(): void
+    {
+        Schema::table('companies', function (Blueprint $table): void {
+            $table->string('company_plan_matching', 20)->nullable();
+            $table->index('company_plan_matching', 'companies_plan_matching_col_index');
+        });
+
+        $migration = include database_path('migrations/2026_12_18_191500_remove_company_plan_matching_column.php');
+        $migration->up();
+
+        $this->assertTrue(Schema::hasColumn('companies', 'company_plan'));
+        $this->assertFalse(Schema::hasColumn('companies', 'company_plan_matching'));
     }
 
     public function test_the_super_admin_can_open_an_empty_company_page(): void
