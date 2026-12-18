@@ -103,7 +103,10 @@
 
             @if ($section === 'ref-link' && $referral)
                 <p class="mb-2"><strong>{{ $user->user_name }}</strong></p>
-                <p class="mb-0"><a href="{{ $referral }}">{{ $referral }}</a></p>
+                <div class="ref-link">
+                    <a href="{{ $referral }}">{{ $referral }}</a>
+                    <button class="btn dash-btn btn-sm" type="button" data-copy="{{ $referral }}">Copy</button>
+                </div>
             @endif
 
             @if ($section === 'manage-profile')
@@ -121,3 +124,45 @@
         </section>
     @endif
 @endsection
+
+@if ($section === 'ref-link' && $referral)
+    @push('scripts')
+        <script>
+            document.querySelectorAll('[data-copy]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    var value = button.getAttribute('data-copy') || '';
+                    var label = button.textContent;
+
+                    var done = function () {
+                        button.textContent = 'Copied';
+                        window.setTimeout(function () {
+                            button.textContent = label;
+                        }, 2000);
+                    };
+
+                    var fallback = function () {
+                        var field = document.createElement('textarea');
+                        field.value = value;
+                        field.setAttribute('readonly', '');
+                        field.style.position = 'fixed';
+                        field.style.left = '-9999px';
+                        document.body.appendChild(field);
+                        field.select();
+                        var copied = document.execCommand('copy');
+                        document.body.removeChild(field);
+                        if (copied) {
+                            done();
+                        }
+                    };
+
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(value).then(done).catch(fallback);
+                        return;
+                    }
+
+                    fallback();
+                });
+            });
+        </script>
+    @endpush
+@endif

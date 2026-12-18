@@ -254,7 +254,9 @@ class DashboardTest extends TestCase
             ->get('/dashboard/ref-link')
             ->assertOk()
             ->assertSee('Ref Link')
-            ->assertSee(route('register', ['ref' => 'GSI6185588']), false);
+            ->assertSee(route('register', ['ref' => 'GSI6185588']), false)
+            ->assertSee('data-copy="'.e(route('register', ['ref' => 'GSI6185588'])).'"', false)
+            ->assertSee('>Copy</button>', false);
 
         $this->actingAs($user)
             ->get('/dashboard/edit-profile')
