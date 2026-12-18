@@ -36,7 +36,7 @@
             @else
                 <section class="panel">
                     <h2>Companies</h2>
-                    <p class="text-secondary">Every company is listed here. Preview its public page, edit its details, or delete it.</p>
+                    <p class="text-secondary">Every company is listed here. Preview its public page, open its plans, edit its details, or delete it.</p>
 
                     <div class="table-responsive">
                         <table class="table table-bordered align-middle mb-0 team-table customer-table company-table">
@@ -76,6 +76,7 @@
                                                 @if ($company->template)
                                                     <a class="btn cat-action" href="{{ route('home', ['company' => $company->slug]) }}">Preview</a>
                                                 @endif
+                                                <a class="btn cat-action" href="{{ route('admin.companies.plans', $company) }}">Plan</a>
                                                 <a class="btn cat-action" href="{{ route('admin.companies.edit', $company) }}">Edit</a>
                                                 <button
                                                     class="btn cat-action cat-action-delete"

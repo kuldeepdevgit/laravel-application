@@ -36,6 +36,33 @@ class CompanyTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_a_company_plan_page_shows_the_company_name(): void
+    {
+        $company = Company::factory()->create([
+            'name' => 'theleveragebiz.com',
+        ]);
+        $admin = User::factory()->superAdmin()->create();
+
+        $this->get('/admin/companies/'.$company->id.'/plan-list')->assertRedirect('/login');
+
+        $this->actingAs(User::factory()->create())
+            ->get('/admin/companies/'.$company->id.'/plan-list')
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->get('/admin/companies')
+            ->assertOk()
+            ->assertSee('Plan')
+            ->assertSee('/admin/companies/'.$company->id.'/plan-list', false);
+
+        $this->actingAs($admin)
+            ->get('/admin/companies/'.$company->id.'/plan-list')
+            ->assertOk()
+            ->assertSee('Plan')
+            ->assertSee('theleveragebiz.com')
+            ->assertSee('Companies');
+    }
+
     public function test_the_super_admin_can_open_an_empty_company_page(): void
     {
         $user = User::factory()->superAdmin()->create();

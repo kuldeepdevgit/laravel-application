@@ -65,6 +65,13 @@ class CompanyController extends Controller
             ->with('status', 'Company added.');
     }
 
+    public function plans(Company $company): View
+    {
+        return view('admin.companies.plans', [
+            'company' => $company,
+        ]);
+    }
+
     public function edit(Company $company): View
     {
         return view('admin.companies.form', [

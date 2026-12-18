@@ -79,6 +79,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/templates/{template}', [TemplateController::class, 'adminUpdate'])->name('templates.update');
         Route::get('/companies/create', [CompanyController::class, 'create'])->name('companies.create');
         Route::post('/companies', [CompanyController::class, 'store'])->name('companies.store');
+        Route::get('/companies/{company}/plan-list', [CompanyController::class, 'plans'])->name('companies.plans');
         Route::get('/companies/{company}/edit', [CompanyController::class, 'edit'])->name('companies.edit');
         Route::put('/companies/{company}', [CompanyController::class, 'update'])->name('companies.update');
         Route::delete('/companies/{company}', [CompanyController::class, 'destroy'])->name('companies.destroy');
