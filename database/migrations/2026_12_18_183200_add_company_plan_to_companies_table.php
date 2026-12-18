@@ -30,20 +30,15 @@ return new class extends Migration
 
         $version = strtolower((string) DB::scalar('select version()'));
 
-        if (! str_contains($version, 'mariadb')) {
-            try {
-                DB::statement("ALTER TABLE companies ADD INDEX companies_matching_plan_index ((CAST(company_plan->>'$.matching_plan' AS CHAR(20))))");
-
-                return;
-            } catch (\Throwable) {
-                // Older MySQL builds cannot index a JSON path directly.
-            }
+        if (str_contains($version, 'mariadb')) {
+            return;
         }
 
-        DB::statement("ALTER TABLE companies ADD company_plan_matching varchar(20) GENERATED ALWAYS AS (JSON_UNQUOTE(JSON_EXTRACT(company_plan, '$.matching_plan'))) STORED");
-        Schema::table('companies', function (Blueprint $table) {
-            $table->index('company_plan_matching', 'companies_matching_plan_index');
-        });
+        try {
+            DB::statement("ALTER TABLE companies ADD INDEX companies_matching_plan_index ((CAST(company_plan->>'$.matching_plan' AS CHAR(20))))");
+        } catch (\Throwable) {
+            // The plan value stays in company_plan. No second column is added.
+        }
     }
 
     /**
@@ -61,12 +56,6 @@ return new class extends Migration
             Schema::table('companies', function (Blueprint $table) {
                 $table->dropIndex('companies_matching_plan_index');
             });
-
-            if (Schema::hasColumn('companies', 'company_plan_matching')) {
-                Schema::table('companies', function (Blueprint $table) {
-                    $table->dropColumn('company_plan_matching');
-                });
-            }
         }
 
         Schema::table('companies', function (Blueprint $table) {

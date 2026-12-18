@@ -76,6 +76,7 @@ class CompanyTest extends TestCase
         $admin = User::factory()->superAdmin()->create();
 
         $this->assertTrue(Schema::hasColumn('companies', 'company_plan'));
+        $this->assertFalse(Schema::hasColumn('companies', 'company_plan_matching'));
         $this->assertTrue(collect(Schema::getIndexes('companies'))->pluck('name')->contains('companies_matching_plan_index'));
 
         $headers = ['X-CSRF-TOKEN' => 'test-token'];
