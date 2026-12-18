@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Company;
 use App\Models\EmailTemplate;
 use App\Models\User;
 use App\Models\UserAutoPoolMemberList;
@@ -98,7 +99,7 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8'],
         ]);
 
-        $data['user_name'] = User::generateUserName();
+        $data['user_name'] = User::generateUserName(Company::forWebsite($request->getHost()));
         $data['user_role'] = 'users';
         $data['user_paid'] = User::UNPAID;
 

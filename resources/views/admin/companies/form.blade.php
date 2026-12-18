@@ -88,7 +88,7 @@
                 <div class="mb-3">
                     <label class="form-label" for="shortcode">Shortcode</label>
                     <input class="form-control" id="shortcode" name="shortcode" type="text" value="{{ old('shortcode', $company->shortcode) }}" maxlength="10" required autocapitalize="characters" autocomplete="off" spellcheck="false">
-                    <p class="form-text mb-0">2 to 10 letters and numbers. The first active company supplies this code at signup, then a random 6-digit number is added, such as GS787656.</p>
+                    <p class="form-text mb-0">2 to 10 letters and numbers. New accounts on this company's website start with this code and a random 6-digit number, such as LV482913. Changing it applies to the next signup on this website only.</p>
                     @error('shortcode')
                         <p class="text-danger small mb-0">{{ $message }}</p>
                     @enderror

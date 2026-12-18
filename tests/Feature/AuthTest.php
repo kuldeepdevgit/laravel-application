@@ -265,5 +265,98 @@ class AuthTest extends TestCase
             'company_id' => $company->id,
             'user_role' => 'users',
         ]);
+
+        $userName = User::query()->where('email', 'avery@example.com')->value('user_name');
+        $this->assertMatchesRegularExpression('/^LVB\d{6}$/', $userName);
+    }
+
+    public function test_each_company_website_uses_its_own_shortcode(): void
+    {
+        $homeShop = Company::factory()->create([
+            'name' => 'gsihomeshop',
+            'website' => 'https://www.gsihomeshop.com',
+            'shortcode' => 'GS',
+            'is_active' => true,
+        ]);
+        $leverage = Company::factory()->create([
+            'name' => 'theleveragebiz.com',
+            'website' => 'https://theleveragebiz.com/',
+            'shortcode' => 'LV',
+            'is_active' => true,
+        ]);
+        User::factory()->create([
+            'name' => 'Home Sponsor',
+            'user_name' => 'GS1000001',
+            'company_id' => $homeShop->id,
+        ]);
+        User::factory()->create([
+            'name' => 'Leverage Sponsor',
+            'user_name' => 'LV1000001',
+            'company_id' => $leverage->id,
+        ]);
+
+        $this->post('http://www.gsihomeshop.com/register', [
+            'name' => 'Home User',
+            'sponsor_name' => 'Home Sponsor',
+            'position' => 1,
+            'phone_number' => '9876543210',
+            'email' => 'home@example.com',
+            'password' => 'password1',
+        ])->assertRedirect('/registered');
+
+        $homeName = User::query()->where('email', 'home@example.com')->value('user_name');
+        $this->assertMatchesRegularExpression('/^GS\d{6}$/', $homeName);
+        $this->assertDatabaseHas('users', [
+            'email' => 'home@example.com',
+            'company_id' => $homeShop->id,
+        ]);
+
+        $this->post('/logout');
+
+        $this->post('http://theleveragebiz.com/register', [
+            'name' => 'Leverage User',
+            'sponsor_name' => 'Leverage Sponsor',
+            'position' => 2,
+            'phone_number' => '9123456789',
+            'email' => 'leverage@example.com',
+            'password' => 'password1',
+        ])->assertRedirect('/registered');
+
+        $leverageName = User::query()->where('email', 'leverage@example.com')->value('user_name');
+        $this->assertMatchesRegularExpression('/^LV\d{6}$/', $leverageName);
+        $this->assertDatabaseHas('users', [
+            'email' => 'leverage@example.com',
+            'company_id' => $leverage->id,
+        ]);
+
+        $leverage->update(['shortcode' => 'LX']);
+        $homeShop->update(['shortcode' => 'GH']);
+
+        $this->post('/logout');
+
+        $this->post('http://www.theleveragebiz.com/register', [
+            'name' => 'Next Leverage User',
+            'sponsor_name' => 'Leverage Sponsor',
+            'position' => 1,
+            'phone_number' => '9000000001',
+            'email' => 'next-leverage@example.com',
+            'password' => 'password1',
+        ])->assertRedirect('/registered');
+
+        $this->post('/logout');
+
+        $this->post('http://gsihomeshop.com/register', [
+            'name' => 'Next Home User',
+            'sponsor_name' => 'Home Sponsor',
+            'position' => 2,
+            'phone_number' => '9000000002',
+            'email' => 'next-home@example.com',
+            'password' => 'password1',
+        ])->assertRedirect('/registered');
+
+        $this->assertMatchesRegularExpression('/^LX\d{6}$/', User::query()->where('email', 'next-leverage@example.com')->value('user_name'));
+        $this->assertMatchesRegularExpression('/^GH\d{6}$/', User::query()->where('email', 'next-home@example.com')->value('user_name'));
+        $this->assertSame($homeName, User::query()->where('email', 'home@example.com')->value('user_name'));
+        $this->assertSame($leverageName, User::query()->where('email', 'leverage@example.com')->value('user_name'));
     }
 }

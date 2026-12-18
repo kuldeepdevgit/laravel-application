@@ -206,16 +206,25 @@ class User extends Authenticatable
             ->first();
     }
 
-    public static function generateUserName(): string
+    /**
+     * Build a username from a company shortcode plus a random 6-digit number.
+     * The website company is used when one is passed. Otherwise the first active company is used, then GS.
+     */
+    public static function generateUserName(?Company $company = null): string
     {
-        $shortcode = Company::query()
-            ->where('is_active', true)
-            ->whereNotNull('shortcode')
-            ->where('shortcode', '!=', '')
-            ->orderBy('id')
-            ->value('shortcode');
+        $shortcode = $company?->shortcode;
 
-        $prefix = is_string($shortcode) && $shortcode !== '' ? strtoupper($shortcode) : 'GS';
+        if ($company === null) {
+            $shortcode = Company::query()
+                ->where('is_active', true)
+                ->whereNotNull('shortcode')
+                ->where('shortcode', '!=', '')
+                ->orderBy('id')
+                ->value('shortcode');
+        }
+
+        $shortcode = is_string($shortcode) ? trim($shortcode) : '';
+        $prefix = $shortcode !== '' ? strtoupper($shortcode) : 'GS';
 
         do {
             $userName = $prefix.str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
