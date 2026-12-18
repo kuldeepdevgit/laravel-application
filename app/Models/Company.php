@@ -29,7 +29,12 @@ class Company extends Model
         'template_id',
         'logo',
         'is_active',
+        'company_plan',
     ];
+
+    public const PLAN_ENABLED = 'enabled';
+
+    public const PLAN_DISABLED = 'disabled';
 
     protected static function booted(): void
     {
@@ -197,12 +202,24 @@ class Company extends Model
     }
 
     /**
+     * Saved plan flag for this company. Missing values are treated as disabled.
+     */
+    public function matchingPlan(): string
+    {
+        $plan = $this->company_plan;
+        $status = is_array($plan) ? ($plan['matching_plan'] ?? null) : null;
+
+        return $status === self::PLAN_ENABLED ? self::PLAN_ENABLED : self::PLAN_DISABLED;
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
             'is_active' => 'boolean',
+            'company_plan' => 'array',
         ];
     }
 

@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Template;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -60,7 +61,64 @@ class CompanyTest extends TestCase
             ->assertOk()
             ->assertSee('Plan')
             ->assertSee('theleveragebiz.com')
-            ->assertSee('Companies');
+            ->assertSee('Companies')
+            ->assertSee('Matching')
+            ->assertSee('Disabled')
+            ->assertSee('role="switch"', false);
+    }
+
+    public function test_enabling_or_disabling_a_plan_saves_company_plan_json(): void
+    {
+        $company = Company::factory()->create([
+            'name' => 'theleveragebiz.com',
+            'company_plan' => ['later_plan' => 'kept'],
+        ]);
+        $admin = User::factory()->superAdmin()->create();
+
+        $this->assertTrue(Schema::hasColumn('companies', 'company_plan'));
+        $this->assertTrue(collect(Schema::getIndexes('companies'))->pluck('name')->contains('companies_matching_plan_index'));
+
+        $headers = ['X-CSRF-TOKEN' => 'test-token'];
+        $this->withCredentials()->withSession(['_token' => 'test-token']);
+
+        $this->actingAs(User::factory()->create())
+            ->patchJson('/admin/companies/'.$company->id.'/plan-list', [
+                'matching_plan' => Company::PLAN_ENABLED,
+            ], $headers)
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->patchJson('/admin/companies/'.$company->id.'/plan-list', [
+                'matching_plan' => 'yes',
+            ], $headers)
+            ->assertUnprocessable();
+
+        $this->actingAs($admin)
+            ->patchJson('/admin/companies/'.$company->id.'/plan-list', [
+                'matching_plan' => Company::PLAN_ENABLED,
+            ], $headers)
+            ->assertOk()
+            ->assertJson([
+                'company_plan' => [
+                    'later_plan' => 'kept',
+                    'matching_plan' => 'enabled',
+                ],
+            ]);
+
+        $this->assertSame(
+            ['later_plan' => 'kept', 'matching_plan' => 'enabled'],
+            $company->fresh()->company_plan,
+        );
+
+        $this->actingAs($admin)
+            ->patchJson('/admin/companies/'.$company->id.'/plan-list', [
+                'matching_plan' => Company::PLAN_DISABLED,
+            ], $headers)
+            ->assertOk()
+            ->assertJsonPath('company_plan.matching_plan', 'disabled');
+
+        $this->assertSame('disabled', $company->fresh()->company_plan['matching_plan']);
+        $this->assertSame('kept', $company->fresh()->company_plan['later_plan']);
     }
 
     public function test_the_super_admin_can_open_an_empty_company_page(): void

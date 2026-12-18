@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Company;
 use App\Models\Template;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -69,6 +70,22 @@ class CompanyController extends Controller
     {
         return view('admin.companies.plans', [
             'company' => $company,
+        ]);
+    }
+
+    public function updatePlan(Request $request, Company $company): JsonResponse
+    {
+        $data = $request->validate([
+            'matching_plan' => ['required', 'string', Rule::in([Company::PLAN_ENABLED, Company::PLAN_DISABLED])],
+        ]);
+
+        $plan = $company->company_plan ?? [];
+        $plan['matching_plan'] = $data['matching_plan'];
+        $company->company_plan = $plan;
+        $company->save();
+
+        return response()->json([
+            'company_plan' => $company->company_plan,
         ]);
     }
 
