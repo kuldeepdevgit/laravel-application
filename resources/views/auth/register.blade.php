@@ -21,17 +21,19 @@
                     @enderror
                     <p id="sponsor-full-name" class="sponsor-full-name" aria-live="polite"></p>
                 </div>
-                <div class="field">
-                    <label for="position">Position</label>
-                    <select id="position" name="position" required>
-                        <option value="" @selected(old('position') === null || old('position') === '')>Select position</option>
-                        <option value="1" @selected((string) old('position') === '1')>Left</option>
-                        <option value="2" @selected((string) old('position') === '2')>Right</option>
-                    </select>
-                    @error('position')
-                        <p class="field-error">{{ $message }}</p>
-                    @enderror
-                </div>
+                @if ($matchingPlan)
+                    <div class="field">
+                        <label for="position">Position</label>
+                        <select id="position" name="position" required>
+                            <option value="" @selected(old('position') === null || old('position') === '')>Select position</option>
+                            <option value="1" @selected((string) old('position') === '1')>Left</option>
+                            <option value="2" @selected((string) old('position') === '2')>Right</option>
+                        </select>
+                        @error('position')
+                            <p class="field-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @endif
                 <div class="field">
                     <label for="name">Name</label>
                     <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name" required @if (old('sponsor_name', $sponsorName)) autofocus @endif>

@@ -65,6 +65,7 @@ class AuthController extends Controller
     {
         return view('auth.register', [
             'sponsorName' => (string) $request->query('ref', ''),
+            'matchingPlan' => Company::forWebsite($request->getHost())?->hasMatchingPlan() ?? false,
         ]);
     }
 
@@ -81,7 +82,10 @@ class AuthController extends Controller
 
     public function storeRegister(Request $request, TemplateMailer $mailer): RedirectResponse
     {
-        $data = $request->validate([
+        $company = Company::forWebsite($request->getHost());
+        $matchingPlan = $company?->hasMatchingPlan() ?? false;
+
+        $rules = [
             'sponsor_name' => [
                 'required',
                 'string',
@@ -92,14 +96,26 @@ class AuthController extends Controller
                     }
                 },
             ],
-            'position' => ['required', 'integer', 'in:'.User::POSITION_LEFT.','.User::POSITION_RIGHT],
             'name' => ['required', 'string', 'max:255'],
             'phone_number' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s()]{7,20}$/'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
-        ]);
+        ];
 
-        $data['user_name'] = User::generateUserName(Company::forWebsite($request->getHost()));
+        if ($matchingPlan) {
+            $rules['position'] = ['required', 'integer', 'in:'.User::POSITION_LEFT.','.User::POSITION_RIGHT];
+        }
+
+        $data = $request->validate($rules);
+
+        if ($matchingPlan) {
+            $data['a_match'] = 0;
+        } else {
+            $data['position'] = 0;
+            $data['a_match'] = 1;
+        }
+
+        $data['user_name'] = User::generateUserName($company);
         $data['user_role'] = 'users';
         $data['user_paid'] = User::UNPAID;
 

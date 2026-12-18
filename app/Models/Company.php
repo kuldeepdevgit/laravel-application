@@ -212,6 +212,11 @@ class Company extends Model
         return $status === self::PLAN_ENABLED ? self::PLAN_ENABLED : self::PLAN_DISABLED;
     }
 
+    public function hasMatchingPlan(): bool
+    {
+        return $this->matchingPlan() === self::PLAN_ENABLED;
+    }
+
     /**
      * @return array<string, string>
      */

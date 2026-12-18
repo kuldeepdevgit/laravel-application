@@ -18,7 +18,7 @@ class AuthTest extends TestCase
     public function test_login_register_and_forgot_pages_are_available(): void
     {
         $this->get('/login')->assertOk()->assertSee('Forgot password?')->assertSee('Create an account')->assertSee('Show password')->assertSee('bi-eye', false)->assertSee('Green Smart India E Services')->assertSee('images/green-smart-india.png', false)->assertDontSee('>Feature<', false)->assertDontSee('>FAQ<', false)->assertDontSee('>Docs<', false)->assertDontSee('>Buy<', false);
-        $this->get('/register')->assertOk()->assertSee('Create an account')->assertSee('Sponsor name')->assertSee('Phone number')->assertSee('Position')->assertSee('Left')->assertSee('Right')->assertSee('Green Smart India E Services')->assertSee('images/green-smart-india.png', false)->assertDontSee('Confirm password')->assertDontSee('>Feature<', false)->assertDontSee('>FAQ<', false)->assertDontSee('>Docs<', false)->assertDontSee('>Buy<', false);
+        $this->get('/register')->assertOk()->assertSee('Create an account')->assertSee('Sponsor name')->assertSee('Phone number')->assertDontSee('Select position')->assertSee('Green Smart India E Services')->assertSee('images/green-smart-india.png', false)->assertDontSee('Confirm password')->assertDontSee('>Feature<', false)->assertDontSee('>FAQ<', false)->assertDontSee('>Docs<', false)->assertDontSee('>Buy<', false);
         $this->get('/ai')->assertOk()->assertSee('>Feature<', false)->assertSee('>Pricing<', false)->assertSee('>FAQ<', false)->assertSee('>Docs<', false)->assertSee('>Buy<', false);
         $this->get('/forgot-password')->assertOk()->assertSee('Forgot password');
     }
@@ -83,7 +83,8 @@ class AuthTest extends TestCase
         $this->assertDatabaseHas('users', [
             'email' => 'avery@example.com',
             'sponsor_name' => 'Jordan Lee',
-            'position' => 1,
+            'position' => 0,
+            'a_match' => 1,
             'phone_number' => '9876543210',
             'user_role' => 'users',
         ]);
@@ -121,10 +122,85 @@ class AuthTest extends TestCase
         $this->assertDatabaseHas('users', [
             'email' => 'second@example.com',
             'sponsor_name' => 'gsi1000001',
-            'position' => 2,
+            'position' => 0,
+            'a_match' => 1,
         ]);
         $this->assertMatchesRegularExpression('/^GS\d{6}$/', $secondName);
         $this->assertNotSame($userName, $secondName);
+    }
+
+    public function test_registration_shows_position_only_when_matching_is_enabled(): void
+    {
+        $company = Company::factory()->create([
+            'website' => 'https://theleveragebiz.com',
+            'shortcode' => 'LV',
+            'company_plan' => ['matching_plan' => Company::PLAN_ENABLED],
+            'is_active' => true,
+        ]);
+        User::factory()->create([
+            'name' => 'Jordan Lee',
+            'user_name' => 'LV1000001',
+            'company_id' => $company->id,
+        ]);
+
+        $this->get('http://theleveragebiz.com/register')
+            ->assertOk()
+            ->assertSee('Position')
+            ->assertSee('Left')
+            ->assertSee('Right');
+
+        $this->withSession(['_token' => 'test-token'])
+            ->post('http://theleveragebiz.com/register', [
+                'name' => 'Matched User',
+                'sponsor_name' => 'Jordan Lee',
+                'phone_number' => '9876543210',
+                'email' => 'matched@example.com',
+                'password' => 'password1',
+                '_token' => 'test-token',
+            ])->assertSessionHasErrors('position');
+
+        $this->withSession(['_token' => 'test-token'])
+            ->post('http://theleveragebiz.com/register', [
+                'name' => 'Matched User',
+                'sponsor_name' => 'Jordan Lee',
+                'position' => 2,
+                'phone_number' => '9876543210',
+                'email' => 'matched@example.com',
+                'password' => 'password1',
+                '_token' => 'test-token',
+            ])->assertRedirect('/registered');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'matched@example.com',
+            'position' => 2,
+            'a_match' => 0,
+        ]);
+
+        $company->update(['company_plan' => ['matching_plan' => Company::PLAN_DISABLED]]);
+
+        $this->withSession(['_token' => 'test-token'])
+            ->post('/logout', ['_token' => 'test-token']);
+
+        $this->get('http://theleveragebiz.com/register')
+            ->assertOk()
+            ->assertDontSee('Select position');
+
+        $this->withSession(['_token' => 'test-token'])
+            ->post('http://theleveragebiz.com/register', [
+                'name' => 'Plain User',
+                'sponsor_name' => 'Jordan Lee',
+                'position' => 1,
+                'phone_number' => '9123456789',
+                'email' => 'plain@example.com',
+                'password' => 'password1',
+                '_token' => 'test-token',
+            ])->assertRedirect('/registered');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'plain@example.com',
+            'position' => 0,
+            'a_match' => 1,
+        ]);
     }
 
     public function test_registration_uses_the_active_company_shortcode(): void
