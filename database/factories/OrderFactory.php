@@ -36,6 +36,7 @@ class OrderFactory extends Factory
             'shipping' => 0,
             'total' => $subtotal,
             'total_bv' => 0,
+            'total_dcb' => 0,
         ];
     }
 }

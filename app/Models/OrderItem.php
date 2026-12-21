@@ -22,6 +22,7 @@ class OrderItem extends Model
         'qty',
         'price',
         'bv',
+        'dcb',
         'image',
     ];
 
@@ -34,6 +35,7 @@ class OrderItem extends Model
             'qty' => 'integer',
             'price' => 'decimal:2',
             'bv' => 'decimal:2',
+            'dcb' => 'decimal:2',
         ];
     }
 

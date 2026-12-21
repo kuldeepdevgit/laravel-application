@@ -56,6 +56,7 @@
                                             <s>{{ $product->formattedComparePrice() }}</s>
                                         @endif
                                         · BV {{ $product->formattedBv() }}
+                                        · DCB {{ $product->formattedDcb() }}
                                         · {{ $product->stock === 0 ? 'Sold out' : $product->stock.' in stock' }}
                                     </p>
                                     <div class="cat-card-actions">

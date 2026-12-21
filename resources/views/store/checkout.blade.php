@@ -100,6 +100,10 @@
                                 <dt>Total BV</dt>
                                 <dd>{{ $placedOrder->formattedTotalBv() }}</dd>
                             </div>
+                            <div class="is-bv">
+                                <dt>Total DCB</dt>
+                                <dd>{{ $placedOrder->formattedTotalDcb() }}</dd>
+                            </div>
                         </dl>
                     </div>
                 @endif

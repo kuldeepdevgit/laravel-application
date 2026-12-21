@@ -82,6 +82,7 @@ class CartService
             $catalog['product_id'] = null;
             $catalog['currency'] = 'USD';
             $catalog['bv'] = 0.0;
+            $catalog['dcb'] = 0.0;
 
             return $catalog;
         }
@@ -114,6 +115,11 @@ class CartService
     }
 
     public function formattedBv(float $amount): string
+    {
+        return number_format($amount, 2);
+    }
+
+    public function formattedDcb(float $amount): string
     {
         return number_format($amount, 2);
     }
@@ -223,7 +229,7 @@ class CartService
     }
 
     /**
-     * @return array{subtotal: float, off: float, ship: float, total: float, discounted: float, bv: float}
+     * @return array{subtotal: float, off: float, ship: float, total: float, discounted: float, bv: float, dcb: float}
      */
     public function totals(): array
     {
@@ -232,6 +238,9 @@ class CartService
         ), 2);
         $bv = round($this->lines()->sum(
             fn (array $line): float => (float) ($line['product']['bv'] ?? 0) * $line['qty']
+        ), 2);
+        $dcb = round($this->lines()->sum(
+            fn (array $line): float => (float) ($line['product']['dcb'] ?? 0) * $line['qty']
         ), 2);
         $off = $this->promo() === 'WELCOME10' ? round($subtotal * 0.1, 2) : 0.0;
         $discounted = round($subtotal - $off, 2);
@@ -246,6 +255,7 @@ class CartService
             'discounted' => $discounted,
             'total' => round($discounted + $ship, 2),
             'bv' => $bv,
+            'dcb' => $dcb,
         ];
     }
 

@@ -23,6 +23,7 @@ class Product extends Model
         'description',
         'price',
         'product_bv',
+        'product_dcb',
         'compare_price',
         'stock',
         'image',
@@ -104,6 +105,7 @@ class Product extends Model
         return [
             'price' => 'decimal:2',
             'product_bv' => 'decimal:2',
+            'product_dcb' => 'decimal:2',
             'compare_price' => 'decimal:2',
             'stock' => 'integer',
             'is_active' => 'boolean',
@@ -145,6 +147,11 @@ class Product extends Model
         return number_format((float) $this->product_bv, 2);
     }
 
+    public function formattedDcb(): string
+    {
+        return number_format((float) $this->product_dcb, 2);
+    }
+
     public function formattedComparePrice(): ?string
     {
         if ($this->compare_price === null) {
@@ -167,6 +174,7 @@ class Product extends Model
             'category' => $this->category?->name ?? '',
             'price' => (float) $this->price,
             'bv' => (float) $this->product_bv,
+            'dcb' => (float) $this->product_dcb,
             'compare' => $this->compare_price !== null ? (float) $this->compare_price : null,
             'rating' => 0.0,
             'reviews' => 0,

@@ -53,6 +53,7 @@ class CheckoutService
                 'shipping' => $totals['ship'],
                 'total' => $totals['total'],
                 'total_bv' => $totals['bv'],
+                'total_dcb' => $totals['dcb'],
             ]);
 
             foreach ($lines as $line) {
@@ -66,6 +67,7 @@ class CheckoutService
                     'qty' => $line['qty'],
                     'price' => $line['product']['price'],
                     'bv' => $line['product']['bv'] ?? 0,
+                    'dcb' => $line['product']['dcb'] ?? 0,
                     'image' => $line['product']['images'][0] ?? null,
                 ]);
             }

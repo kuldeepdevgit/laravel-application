@@ -273,6 +273,7 @@ class StorefrontTest extends TestCase
             'slug' => 'assam-honey',
             'price' => 120.50,
             'product_bv' => 750,
+            'product_dcb' => 25.50,
             'stock' => 5,
             'is_active' => true,
         ]);
@@ -296,6 +297,8 @@ class StorefrontTest extends TestCase
             ->assertSee('Line BV 1,500.00')
             ->assertSee('Total BV')
             ->assertSee('1,500.00')
+            ->assertSee('Total DCB')
+            ->assertSee('51.00')
             ->assertDontSee('Promo code')
             ->assertDontSee('Try WELCOME10')
             ->assertDontSee('Checkout needs a total BV');
@@ -306,7 +309,10 @@ class StorefrontTest extends TestCase
             ->assertDontSee('Promo code')
             ->assertDontSee('Try WELCOME10')
             ->assertDontSee('Card number')
-            ->assertDontSee('Pay on delivery');
+            ->assertDontSee('Pay on delivery')
+            ->assertSee('Total BV')
+            ->assertSee('Total DCB')
+            ->assertSee('51.00');
 
         $this->post('/checkout', [
             'name' => 'Test Shopper',
@@ -329,6 +335,8 @@ class StorefrontTest extends TestCase
             ->assertSee('Guwahati')
             ->assertSee('Assam Honey')
             ->assertSee('1,500.00')
+            ->assertSee('Total DCB')
+            ->assertSee('51.00')
             ->assertSee('Pending')
             ->assertDontSee('Order history');
 
@@ -338,12 +346,14 @@ class StorefrontTest extends TestCase
             'pay_method' => 'cash',
             'status' => 'pending',
             'total_bv' => 1500,
+            'total_dcb' => 51,
         ]);
         $this->assertDatabaseHas('order_items', [
             'sku' => 'assam-honey',
             'name' => 'Assam Honey',
             'qty' => 2,
             'bv' => 750,
+            'dcb' => 25.50,
         ]);
         $this->assertSame(3, $product->fresh()->stock);
         $this->get('/cart')->assertSee('Your cart is empty');
@@ -356,6 +366,7 @@ class StorefrontTest extends TestCase
             'slug' => 'neem-soap',
             'price' => 40,
             'product_bv' => 1499,
+            'product_dcb' => 10,
             'stock' => 4,
             'is_active' => true,
         ]);
@@ -366,6 +377,8 @@ class StorefrontTest extends TestCase
             ->assertOk()
             ->assertSee('Total BV')
             ->assertSee('1,499.00')
+            ->assertSee('Total DCB')
+            ->assertSee('10.00')
             ->assertSee('Checkout needs a total BV of 1,500.00 or more. Your total BV is 1,499.00.');
 
         $this->get('/checkout')->assertRedirect(route('cart.index'));

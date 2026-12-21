@@ -23,6 +23,7 @@
     @endif
     <div class="sum-row total"><span>Total</span><span>{{ $summaryCart->money($totals['total']) }}</span></div>
     <div class="sum-row total-bv"><span>Total BV</span><span>{{ $summaryCart->formattedBv($totals['bv']) }}</span></div>
+    <div class="sum-row total-bv"><span>Total DCB</span><span>{{ $summaryCart->formattedDcb($totals['dcb']) }}</span></div>
     @if ($lines->isNotEmpty() && ! $summaryCart->checkoutBvMet())
         <p class="fine" role="status">{{ $summaryCart->checkoutBvMessage() }}</p>
     @endif

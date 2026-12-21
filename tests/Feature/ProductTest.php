@@ -56,12 +56,19 @@ class ProductTest extends TestCase
         $user = User::factory()->superAdmin()->create();
 
         $this->actingAs($user)
+            ->get('/admin/products/create')
+            ->assertOk()
+            ->assertSee('Product BV')
+            ->assertSee('Product DCB');
+
+        $this->actingAs($user)
             ->post('/admin/products', [
                 'category_id' => $category->id,
                 'name' => 'Assam Leaf Tin',
                 'description' => 'Loose leaf for a morning pot.',
                 'price' => '129.50',
                 'product_bv' => '40.00',
+                'product_dcb' => '12.50',
                 'compare_price' => '168.00',
                 'stock' => '12',
                 'is_active' => '1',
@@ -78,6 +85,7 @@ class ProductTest extends TestCase
         $this->assertSame('Loose leaf for a morning pot.', $product->description);
         $this->assertSame('129.50', $product->price);
         $this->assertSame('40.00', $product->product_bv);
+        $this->assertSame('12.50', $product->product_dcb);
         $this->assertSame('168.00', $product->compare_price);
         $this->assertSame(12, $product->stock);
         $this->assertTrue($product->is_active);
@@ -97,6 +105,7 @@ class ProductTest extends TestCase
             ->assertSee('₹129.50')
             ->assertSee('₹168.00')
             ->assertSee('BV 40.00')
+            ->assertSee('DCB 12.50')
             ->assertSee('12 in stock')
             ->assertSee('Active');
 
@@ -105,7 +114,7 @@ class ProductTest extends TestCase
         $this->assertFileDoesNotExist(public_path($image));
     }
 
-    public function test_a_product_needs_a_name_price_bv_stock_and_image(): void
+    public function test_a_product_needs_a_name_price_bv_dcb_stock_and_image(): void
     {
         $user = User::factory()->superAdmin()->create();
 
@@ -116,11 +125,12 @@ class ProductTest extends TestCase
                 'description' => '',
                 'price' => '',
                 'product_bv' => '',
+                'product_dcb' => '',
                 'stock' => '',
                 'is_active' => '1',
             ])
             ->assertRedirect('/admin/products/create')
-            ->assertSessionHasErrors(['name', 'price', 'product_bv', 'stock', 'image']);
+            ->assertSessionHasErrors(['name', 'price', 'product_bv', 'product_dcb', 'stock', 'image']);
 
         $this->assertSame(0, Product::query()->count());
     }
@@ -137,6 +147,7 @@ class ProductTest extends TestCase
                 'description' => '',
                 'price' => '20',
                 'product_bv' => '5',
+                'product_dcb' => '2',
                 'stock' => '1',
                 'is_active' => '1',
                 'image' => UploadedFile::fake()->image('tea.jpg'),
@@ -155,6 +166,7 @@ class ProductTest extends TestCase
                 'name' => 'Assam Leaf Tin',
                 'price' => '20',
                 'product_bv' => '5',
+                'product_dcb' => '2',
                 'compare_price' => '20',
                 'stock' => '1',
                 'is_active' => '1',
@@ -177,6 +189,7 @@ class ProductTest extends TestCase
                 'name' => 'Assam Leaf Tin',
                 'price' => '20',
                 'product_bv' => '5',
+                'product_dcb' => '2',
                 'stock' => '1',
                 'is_active' => '1',
                 'image' => UploadedFile::fake()->image('tea.jpg'),
@@ -197,6 +210,7 @@ class ProductTest extends TestCase
             'description' => 'Old copy',
             'price' => '129.50',
             'product_bv' => '40.00',
+            'product_dcb' => '18.25',
             'compare_price' => '168.00',
             'stock' => 12,
             'image' => 'products/old.jpg',
@@ -210,6 +224,8 @@ class ProductTest extends TestCase
             ->assertSee('Edit product')
             ->assertSee('value="Assam Leaf Tin"', false)
             ->assertSee('value="40.00"', false)
+            ->assertSee('Product DCB')
+            ->assertSee('value="18.25"', false)
             ->assertSee('Organic Tea')
             ->assertSee('Current image')
             ->assertSee('Crop image');
@@ -221,6 +237,7 @@ class ProductTest extends TestCase
                 'description' => 'Updated copy',
                 'price' => '140',
                 'product_bv' => '55.50',
+                'product_dcb' => '22.75',
                 'compare_price' => '',
                 'stock' => '0',
                 'is_active' => '0',
@@ -237,6 +254,7 @@ class ProductTest extends TestCase
         $this->assertSame('Updated copy', $product->description);
         $this->assertSame('140.00', $product->price);
         $this->assertSame('55.50', $product->product_bv);
+        $this->assertSame('22.75', $product->product_dcb);
         $this->assertNull($product->compare_price);
         $this->assertSame(0, $product->stock);
         $this->assertFalse($product->is_active);
@@ -266,6 +284,7 @@ class ProductTest extends TestCase
                 'description' => '',
                 'price' => '20',
                 'product_bv' => '5',
+                'product_dcb' => '2',
                 'compare_price' => '',
                 'stock' => '1',
                 'is_active' => '1',
@@ -299,6 +318,7 @@ class ProductTest extends TestCase
                 'description' => '',
                 'price' => '45.00',
                 'product_bv' => '10',
+                'product_dcb' => '4.50',
                 'compare_price' => '',
                 'stock' => '4',
                 'is_active' => '1',
@@ -311,6 +331,7 @@ class ProductTest extends TestCase
         $this->assertNull($product->category_id);
         $this->assertNull($product->description);
         $this->assertSame('10.00', $product->product_bv);
+        $this->assertSame('4.50', $product->product_dcb);
         $this->assertNull($product->compare_price);
         $this->assertSame('products/keep.jpg', $product->image);
         Storage::disk('public')->assertExists('products/keep.jpg');

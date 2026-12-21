@@ -42,6 +42,7 @@ class Order extends Model
         'shipping',
         'total',
         'total_bv',
+        'total_dcb',
     ];
 
     /**
@@ -55,6 +56,7 @@ class Order extends Model
             'shipping' => 'decimal:2',
             'total' => 'decimal:2',
             'total_bv' => 'decimal:2',
+            'total_dcb' => 'decimal:2',
         ];
     }
 
@@ -118,6 +120,16 @@ class Order extends Model
     public function formattedTotalBv(): string
     {
         return number_format($this->totalBv(), 2);
+    }
+
+    public function totalDcb(): float
+    {
+        return round((float) $this->total_dcb, 2);
+    }
+
+    public function formattedTotalDcb(): string
+    {
+        return number_format($this->totalDcb(), 2);
     }
 
     public function statusLabel(): string
