@@ -3,14 +3,14 @@
         <article class="stat-card">
             <span>Level 1</span>
             <strong>₹{{ number_format((float) $levelOneTotal, 2) }}</strong>
-            <small>20% from members you sponsor</small>
+            <small>10% from members you sponsor</small>
         </article>
     </div>
     <div class="col-6 col-lg-4">
         <article class="stat-card">
             <span>Level 2</span>
             <strong>₹{{ number_format((float) $levelTwoTotal, 2) }}</strong>
-            <small>20% from their members</small>
+            <small>10% from their members</small>
         </article>
     </div>
     <div class="col-12 col-lg-4">

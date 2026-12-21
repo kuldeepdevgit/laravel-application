@@ -25,7 +25,7 @@ class LevelIncomeHistory extends Model
 
     public const LEVEL_TWO = 2;
 
-    public const INCOME_PERCENTAGE = 40.0;
+    public const INCOME_PERCENTAGE = 20.0;
 
     public const LEVEL_SHARE = 50.0;
 
@@ -57,9 +57,9 @@ class LevelIncomeHistory extends Model
     }
 
     /**
-     * Credit the buyer's two uplines from 40% of this order's BV.
+     * Credit the buyer's two uplines from 20% of this order's BV.
      * That income is split in half: level 1 is the direct sponsor, level 2 is that sponsor's sponsor.
-     * A 1,500 BV order pays 300 to each level. Confirming the same order again does not credit it a second time.
+     * A 1,500 BV order pays 150 to each level. Confirming the same order again does not credit it a second time.
      *
      * @return Collection<int, self>
      */

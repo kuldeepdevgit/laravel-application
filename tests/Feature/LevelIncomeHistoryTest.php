@@ -71,7 +71,7 @@ class LevelIncomeHistoryTest extends TestCase
         $this->assertSame('5.00', $row->percentage);
     }
 
-    public function test_confirming_an_order_pays_fifty_percent_of_its_bv_to_each_of_two_uplines(): void
+    public function test_confirming_an_order_pays_ten_percent_of_its_bv_to_each_of_two_uplines(): void
     {
         $admin = User::factory()->superAdmin()->create();
         $firstUpline = User::factory()->create([
@@ -104,8 +104,8 @@ class LevelIncomeHistoryTest extends TestCase
             'level' => LevelIncomeHistory::LEVEL_ONE,
             'order_id' => $order->id,
             'order_bv' => '1500.00',
-            'income' => '300.00',
-            'percentage' => '20.00',
+            'income' => '150.00',
+            'percentage' => '10.00',
             'income_status' => LevelIncomeHistory::STATUS_CREDITED,
         ]);
         $this->assertDatabaseHas('level_income_history', [
@@ -114,8 +114,8 @@ class LevelIncomeHistoryTest extends TestCase
             'level' => LevelIncomeHistory::LEVEL_TWO,
             'order_id' => $order->id,
             'order_bv' => '1500.00',
-            'income' => '300.00',
-            'percentage' => '20.00',
+            'income' => '150.00',
+            'percentage' => '10.00',
             'income_status' => LevelIncomeHistory::STATUS_CREDITED,
         ]);
         $this->assertSame(2, LevelIncomeHistory::query()->count());
@@ -133,9 +133,9 @@ class LevelIncomeHistoryTest extends TestCase
             ->assertSee('GSI5000003')
             ->assertSee('NB-800008')
             ->assertSee('1,500.00')
-            ->assertSee('₹300.00')
-            ->assertSee('20%')
-            ->assertSee('40% of its total BV')
+            ->assertSee('₹150.00')
+            ->assertSee('10%')
+            ->assertSee('20% of its total BV')
             ->assertSee('Credited')
             ->assertDontSee('Member A');
 
@@ -144,7 +144,7 @@ class LevelIncomeHistoryTest extends TestCase
             ->assertOk()
             ->assertSee('Level 1')
             ->assertSee('Level 2')
-            ->assertSee('₹300.00')
+            ->assertSee('₹150.00')
             ->assertSee('₹0.00')
             ->assertSee('Member C')
             ->assertSee('1,500.00')
@@ -154,7 +154,7 @@ class LevelIncomeHistoryTest extends TestCase
         $this->actingAs($firstUpline)
             ->get('/dashboard/level-income-history')
             ->assertOk()
-            ->assertSee('₹300.00')
+            ->assertSee('₹150.00')
             ->assertSee('Member C');
 
         $this->actingAs($buyer)
@@ -189,11 +189,11 @@ class LevelIncomeHistoryTest extends TestCase
         $this->assertDatabaseHas('level_income_history', [
             'user_id' => $directUpline->id,
             'level' => LevelIncomeHistory::LEVEL_ONE,
-            'income' => '300.00',
+            'income' => '150.00',
         ]);
         $this->assertDatabaseMissing('level_income_history', [
             'order_id' => $order->id,
-            'income' => '600.00',
+            'income' => '300.00',
         ]);
     }
 
@@ -226,6 +226,43 @@ class LevelIncomeHistoryTest extends TestCase
 
         $this->assertSame(0, LevelIncomeHistory::query()->count());
         $this->assertSame($upline->id, $buyer->fresh()->sponsor()?->id);
+    }
+
+    public function test_existing_twenty_percent_rows_are_recalculated_to_ten_percent(): void
+    {
+        $receiver = User::factory()->create();
+        $payer = User::factory()->create();
+        $twentyPercent = LevelIncomeHistory::factory()->credited()->create([
+            'user_id' => $receiver->id,
+            'pay_user_id' => $payer->id,
+            'order_bv' => 1500,
+            'percentage' => 20,
+            'income' => 300,
+        ]);
+        $alreadyTenPercent = LevelIncomeHistory::factory()->credited()->create([
+            'user_id' => $receiver->id,
+            'pay_user_id' => $payer->id,
+            'level' => LevelIncomeHistory::LEVEL_TWO,
+            'order_bv' => 1500,
+            'percentage' => 10,
+            'income' => 150,
+        ]);
+
+        $migration = require database_path('migrations/2026_12_21_121607_update_level_income_history_to_ten_percent.php');
+        $migration->up();
+
+        $this->assertDatabaseHas('level_income_history', [
+            'id' => $twentyPercent->id,
+            'order_bv' => '1500.00',
+            'percentage' => '10.00',
+            'income' => '150.00',
+        ]);
+        $this->assertDatabaseHas('level_income_history', [
+            'id' => $alreadyTenPercent->id,
+            'order_bv' => '1500.00',
+            'percentage' => '10.00',
+            'income' => '150.00',
+        ]);
     }
 
     public function test_deleting_the_receiver_removes_the_history_and_the_payer_is_kept(): void
