@@ -428,6 +428,76 @@ body.dash-body {
     font-weight: 700;
 }
 
+.income-wallet {
+    border-collapse: collapse;
+    color: #5c6570;
+    width: 100%;
+}
+
+.income-wallet th,
+.income-wallet td {
+    border: 0;
+    font-weight: 500;
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.income-wallet thead th {
+    background: #fff;
+    color: #8b939c;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.income-wallet thead th:last-child,
+.income-wallet td {
+    text-align: left;
+    width: 28%;
+}
+
+.income-wallet tbody tr:nth-child(even) {
+    background: #f3f4f6;
+}
+
+.income-wallet tbody tr:nth-child(odd) {
+    background: #fff;
+}
+
+.income-wallet tbody td {
+    color: #1b7a34;
+    font-weight: 700;
+}
+
+.income-wallet tbody tr.income-wallet-total th,
+.income-wallet tbody tr.income-wallet-total td {
+    background: #22c55e;
+    color: #fff;
+    font-weight: 700;
+}
+
+.income-wallet tbody tr.income-wallet-deduction td {
+    color: #dc2626;
+}
+
+.income-wallet-balance {
+    align-items: baseline;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+    margin: 0.85rem 0 0;
+}
+
+.income-wallet-balance span {
+    color: #8b939c;
+    font-weight: 500;
+}
+
+.income-wallet-balance strong {
+    color: #1b7a34;
+    font-size: 1.05rem;
+}
+
 .email-table td.email-wrap,
 .email-table th {
     white-space: normal;

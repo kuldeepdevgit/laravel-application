@@ -1,23 +1,41 @@
-<div class="row g-3 mb-3">
-    <div class="col-sm-4">
-        <article class="stat-card">
-            <span>Balance</span>
-            <strong>₹{{ number_format((float) $walletBalance, 2) }}</strong>
-        </article>
-    </div>
-    <div class="col-sm-4">
-        <article class="stat-card">
-            <span>Credit</span>
-            <strong>₹{{ number_format((float) $walletCreditTotal, 2) }}</strong>
-        </article>
-    </div>
-    <div class="col-sm-4">
-        <article class="stat-card">
-            <span>Debit</span>
-            <strong>₹{{ number_format((float) $walletDebitTotal, 2) }}</strong>
-        </article>
-    </div>
+@php
+    $formatIncome = fn (float $amount): string => '₹'.number_format($amount, 2);
+@endphp
+
+<div class="table-responsive mb-4">
+    <table class="table income-wallet mb-0">
+        <thead>
+            <tr>
+                <th scope="col">Income Heading</th>
+                <th scope="col">Income</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="income-wallet-total">
+                <th scope="row">Total Income</th>
+                <td>{{ $formatIncome((float) $incomeWallet['totalIncome']) }}</td>
+            </tr>
+            @foreach ($incomeWallet['incomes'] as $row)
+                <tr>
+                    <th scope="row">{{ $row['label'] }}</th>
+                    <td>{{ $formatIncome((float) $row['amount']) }}</td>
+                </tr>
+            @endforeach
+            @foreach ($incomeWallet['deductions'] as $row)
+                <tr class="income-wallet-deduction">
+                    <th scope="row">{{ $row['label'] }}</th>
+                    <td>{{ $formatIncome((float) $row['amount']) }}</td>
+                </tr>
+            @endforeach
+        </tbody>
+    </table>
+    <p class="income-wallet-balance">
+        <span>Total Available Balance</span>
+        <strong>{{ $formatIncome((float) $incomeWallet['available']) }}</strong>
+    </p>
 </div>
+
+<h3 class="h5 mb-3">Wallet History</h3>
 
 @if ($walletEntries->isEmpty())
     <p class="mb-0 text-secondary">No wallet entries yet.</p>

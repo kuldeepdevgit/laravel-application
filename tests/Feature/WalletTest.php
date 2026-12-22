@@ -3,9 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\Income;
+use App\Models\LevelIncomeHistory;
 use App\Models\Order;
 use App\Models\OrderPayment;
 use App\Models\User;
+use App\Models\UserAutoPoolMemberList;
+use App\Models\UserAutoPoolTree;
+use App\Models\UserMatchingDailyClosing;
 use App\Models\WalletEntry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
@@ -65,13 +69,16 @@ class WalletTest extends TestCase
         $this->actingAs($sponsor)
             ->get('/dashboard/wallet')
             ->assertOk()
-            ->assertSee('Wallet')
-            ->assertSee('Balance')
+            ->assertSee('Income Wallet')
+            ->assertSee('Income Heading')
+            ->assertSee('Total Income')
+            ->assertSee('Franchise Income')
+            ->assertSee('Total Available Balance')
             ->assertSee('Credit')
             ->assertSee('Debit')
             ->assertSee('₹160.00')
             ->assertSee('Franchise income · NB-500005')
-            ->assertSeeInOrder(['Franchise Income History', '3x Matrix Level Income', 'Wallet']);
+            ->assertSeeInOrder(['Franchise Income History', '3x Matrix Level Income', 'Income Wallet']);
 
         $this->actingAs($sponsor)
             ->get('/dashboard/franchise-income-history')
@@ -85,6 +92,11 @@ class WalletTest extends TestCase
     {
         $sponsor = User::factory()->create([
             'user_name' => 'GSI100001',
+        ]);
+
+        Income::factory()->for($sponsor)->create([
+            'amount' => 160,
+            'order_bv' => 1600,
         ]);
 
         WalletEntry::post(
@@ -111,6 +123,7 @@ class WalletTest extends TestCase
             ->assertSee('₹120.00')
             ->assertSee('₹160.00')
             ->assertSee('₹40.00')
+            ->assertSee('Total Wallet Debit')
             ->assertSee('Wallet debit')
             ->assertSee('Franchise income · NB-700007');
 
@@ -147,5 +160,80 @@ class WalletTest extends TestCase
             ->assertSee('₹0.00')
             ->assertSee('No wallet entries yet')
             ->assertDontSee('NB-600006');
+    }
+
+    public function test_the_income_wallet_lists_every_income_type(): void
+    {
+        $member = User::factory()->create();
+        $left = User::factory()->create();
+        $right = User::factory()->create();
+        $other = User::factory()->create();
+
+        Income::factory()->for($member)->create([
+            'amount' => 160,
+            'order_bv' => 1600,
+        ]);
+        Income::factory()->for($other)->create([
+            'amount' => 900,
+            'order_bv' => 9000,
+        ]);
+        LevelIncomeHistory::factory()->credited()->create([
+            'user_id' => $member->id,
+            'level' => LevelIncomeHistory::LEVEL_ONE,
+            'income' => 150,
+        ]);
+        LevelIncomeHistory::factory()->credited()->levelTwo()->create([
+            'user_id' => $member->id,
+            'income' => 80,
+        ]);
+        UserMatchingDailyClosing::factory()->create([
+            'user_id' => $member->id,
+            'total_income' => 50,
+            'self_income' => 40,
+            'sponsor_income' => 10,
+        ]);
+        UserAutoPoolMemberList::factory()->create([
+            'user_id' => $member->id,
+            'left_side_member' => $left->id.','.$other->id,
+            'right_side_member' => (string) $right->id,
+            'pool_type' => UserAutoPoolTree::POOL_SILVER,
+        ]);
+
+        $this->actingAs($member)
+            ->get('/dashboard/wallet')
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Total Income',
+                '₹458.00',
+                'Franchise Income',
+                '₹160.00',
+                '3x Matrix Level 1 Income',
+                '₹150.00',
+                '3x Matrix Level 2 Income',
+                '₹80.00',
+                '4x Matrix Self Income',
+                '₹40.00',
+                '4x Matrix Sponsor Income',
+                '₹10.00',
+                '2x Matrix Silver Self Income',
+                '₹9.00',
+                '2x Matrix Silver Sponsor Income',
+                '₹9.00',
+                '2x Matrix Gold Self Income',
+                '₹0.00',
+                '2x Matrix Gold Sponsor Income',
+                '₹0.00',
+                '2x Matrix Diamond Self Income',
+                '₹0.00',
+                '2x Matrix Diamond Sponsor Income',
+                '₹0.00',
+                'Total Withdrawal',
+                '₹0.00',
+                'Total Wallet Debit',
+                '₹0.00',
+                'Total Available Balance',
+                '₹458.00',
+            ])
+            ->assertDontSee('₹900.00');
     }
 }

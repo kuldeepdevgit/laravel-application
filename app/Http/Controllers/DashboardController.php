@@ -12,6 +12,7 @@ use App\Models\UserPackageQualification;
 use App\Models\WalletEntry;
 use App\Services\FranchiseIncomeCache;
 use App\Services\FranchiseIncomeRow;
+use App\Services\IncomeWalletSummary;
 use App\Support\Impersonation;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -42,7 +43,7 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function section(Request $request, string $section, FranchiseIncomeCache $franchiseIncomeCache): View|RedirectResponse
+    public function section(Request $request, string $section, FranchiseIncomeCache $franchiseIncomeCache, IncomeWalletSummary $incomeWalletSummary): View|RedirectResponse
     {
         $matrixPool = match ($section) {
             'matrix-2x-silver' => 'silver',
@@ -79,7 +80,7 @@ class DashboardController extends Controller
             'income-report' => ['Income Report', 'Income recorded on your account will be listed here.'],
             'franchise-income-history' => ['Franchise Income History', 'When an admin approves an order that lists you as the franchise sponsor, you receive 10% of its total BV.'],
             'matrix-level-income' => ['3x Matrix Level Income', 'This income has two levels. 20% of a confirmed order\'s BV is split in half: level 1 and level 2 each receive 10%.'],
-            'wallet' => ['Wallet', 'Credits and debits on your wallet are listed here. Franchise income is added as a credit.'],
+            'wallet' => ['Income Wallet', 'Every income type on your account is listed here, with the available balance after withdrawals and wallet debits.'],
             'self-roi-income' => ['Self ROI Income', 'Your self ROI income will be listed here.'],
             'level-income-history' => ['Level Income History', 'When an admin confirms an order, 20% of its total BV is level income. Level 1 and level 2 each receive half of that.'],
             'level-roi-income-history' => ['Level ROI Income History', 'Your level ROI income history will be listed here.'],
@@ -212,6 +213,7 @@ class DashboardController extends Controller
                 : round($walletCreditTotal - $walletDebitTotal, 2),
             'walletCreditTotal' => $walletCreditTotal,
             'walletDebitTotal' => $walletDebitTotal,
+            'incomeWallet' => $section === 'wallet' ? $incomeWalletSummary->forUser($user) : null,
             'qualification' => $qualification,
             'qualificationPackages' => $qualificationPackages,
             'matchingClosings' => $matchingClosings,
