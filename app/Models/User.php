@@ -346,6 +346,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Withdrawal requests made by this member.
+     *
+     * @return HasMany<Withdrawal, $this>
+     */
+    public function withdrawals(): HasMany
+    {
+        return $this->hasMany(Withdrawal::class);
+    }
+
+    /**
      * Members who joined directly under this account.
      *
      * @return Collection<int, static>

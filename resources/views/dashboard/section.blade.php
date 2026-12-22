@@ -94,6 +94,19 @@
             <p class="text-secondary">{{ $intro }}</p>
             @include('dashboard.wallet')
         </section>
+    @elseif ($section === 'withdrawal-list')
+        <section class="panel">
+            <h2>{{ $heading }}</h2>
+            @if (session('status'))
+                <p class="text-success" role="status">{{ session('status') }}</p>
+            @endif
+            @include('dashboard.withdrawal-list')
+        </section>
+    @elseif ($section === 'withdrawal-now')
+        <section class="panel">
+            <h2>{{ $heading }}</h2>
+            @include('dashboard.withdrawal-form')
+        </section>
     @elseif ($section === 'order-history')
         @include('dashboard.order-history')
     @else

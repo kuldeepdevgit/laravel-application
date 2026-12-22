@@ -7,6 +7,7 @@ use App\Models\LevelIncomeHistory;
 use App\Models\User;
 use App\Models\UserAutoPoolMemberList;
 use App\Models\UserAutoPoolTree;
+use Illuminate\Support\Facades\Schema;
 
 class IncomeWalletSummary
 {
@@ -86,7 +87,9 @@ class IncomeWalletSummary
             fn (array $row): float => ($row['subtotal'] ?? false) ? 0.0 : (float) $row['amount'],
             $incomes,
         )), 2);
-        $withdrawal = 0.0;
+        $withdrawal = Schema::hasTable('withdrawals')
+            ? round((float) $user->withdrawals()->counted()->sum('amount'), 2)
+            : 0.0;
 
         return [
             'totalIncome' => $totalIncome,

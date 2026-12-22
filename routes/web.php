@@ -122,6 +122,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/dashboard/edit-profile', [DashboardController::class, 'updateProfile'])->name('dashboard.profile.update');
         Route::post('/dashboard/change-password', [DashboardController::class, 'updatePassword'])->name('dashboard.password.update');
         Route::post('/dashboard/update-wallet-address', [DashboardController::class, 'updateWallet'])->name('dashboard.wallet.update');
+        Route::post('/dashboard/withdrawal-now', [DashboardController::class, 'storeWithdrawal'])->name('dashboard.withdrawal.store');
         Route::get('/dashboard/orders/{order}', [DashboardController::class, 'order'])->name('dashboard.orders.show');
         Route::post('/dashboard/orders/{order}/payment', [DashboardController::class, 'storePayment'])->name('dashboard.orders.payment');
         Route::get('/user/autopool/wallet', [AutoPoolController::class, 'wallet'])->name('user.autopool.wallet');

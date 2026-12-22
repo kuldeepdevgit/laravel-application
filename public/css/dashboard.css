@@ -445,6 +445,19 @@ body.dash-body {
     font-weight: 700;
 }
 
+.withdrawal-list tbody tr:only-child td[colspan] {
+    background: #f3f3f3;
+}
+
+.withdrawal-form .form-control[readonly] {
+    background: #e9ecef;
+}
+
+.withdrawal-form #current_balance,
+.withdrawal-form #amount {
+    background: #fff;
+}
+
 .email-table td.email-wrap,
 .email-table th {
     white-space: normal;

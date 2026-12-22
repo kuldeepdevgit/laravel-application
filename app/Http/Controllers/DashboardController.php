@@ -9,6 +9,7 @@ use App\Models\Package;
 use App\Models\Template;
 use App\Models\User;
 use App\Models\UserPackageQualification;
+use App\Models\Withdrawal;
 use App\Services\FranchiseIncomeCache;
 use App\Services\FranchiseIncomeRow;
 use App\Services\IncomeWalletSummary;
@@ -17,6 +18,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -87,8 +89,8 @@ class DashboardController extends Controller
             'life-time-reward' => ['Life Time Reward', 'Your lifetime rewards will be listed here.'],
             'salary-income' => ['Salary Income', 'Your salary income will be listed here.'],
             'withdrawal' => ['Withdrawal', 'Withdrawal requests for your account will be listed here.'],
-            'withdrawal-list' => ['Withdrawal List', 'Your withdrawal requests will be listed here.'],
-            'withdrawal-now' => ['Withdrawal Now', 'Request a withdrawal from your account.'],
+            'withdrawal-list' => ['Withdrawal List', 'Withdrawal requests for your account are listed here.'],
+            'withdrawal-now' => ['Withdrawal Form', 'Request a withdrawal from your income wallet.'],
             'support' => ['Support', 'Support requests for your account will be listed here.'],
             'document-list' => ['Document List', 'Documents shared with your account will be listed here.'],
             'order-history' => ['Order History', 'Orders you have placed in the shop are listed here.'],
@@ -161,6 +163,12 @@ class DashboardController extends Controller
         $matchingIncomeTotal = null;
         $matchingSelfIncomeTotal = null;
         $matchingSponsorIncomeTotal = null;
+        $withdrawals = $section === 'withdrawal-list' && Schema::hasTable('withdrawals')
+            ? $user->withdrawals()
+                ->latest('id')
+                ->paginate(15)
+                ->withQueryString()
+            : null;
 
         if ($matchingClosings instanceof LengthAwarePaginator) {
             $matchingSums = $user->matchingDailyClosings()
@@ -195,12 +203,16 @@ class DashboardController extends Controller
             'levelOneTotal' => $levelOneTotal,
             'levelTwoTotal' => $levelTwoTotal,
             'incomeWallet' => $section === 'wallet' ? $incomeWalletSummary->forUser($user) : null,
+            'withdrawalForm' => $section === 'withdrawal-now'
+                ? $this->withdrawalForm($user, $incomeWalletSummary)
+                : null,
             'qualification' => $qualification,
             'qualificationPackages' => $qualificationPackages,
             'matchingClosings' => $matchingClosings,
             'matchingIncomeTotal' => $matchingIncomeTotal,
             'matchingSelfIncomeTotal' => $matchingSelfIncomeTotal,
             'matchingSponsorIncomeTotal' => $matchingSponsorIncomeTotal,
+            'withdrawals' => $withdrawals,
         ]);
     }
 
@@ -336,6 +348,49 @@ class DashboardController extends Controller
             ->with('status', 'Password saved.');
     }
 
+    public function storeWithdrawal(Request $request, IncomeWalletSummary $incomeWalletSummary): RedirectResponse
+    {
+        $user = $this->account($request);
+        abort_unless(Schema::hasTable('withdrawals'), 503);
+
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'regex:/^\d{1,8}(\.\d{1,2})?$/', 'min:'.Withdrawal::MIN_AMOUNT],
+        ], [
+            'amount.required' => 'Enter the withdrawal amount.',
+            'amount.numeric' => 'Enter an amount.',
+            'amount.regex' => 'Enter an amount with up to 2 decimal places.',
+            'amount.min' => 'Minimum withdrawal is ₹500.00.',
+        ]);
+
+        $amount = round((float) $data['amount'], 2);
+
+        DB::transaction(function () use ($user, $amount, $incomeWalletSummary): void {
+            User::query()->whereKey($user->getKey())->lockForUpdate()->first();
+
+            $available = Withdrawal::availableAmount((float) $incomeWalletSummary->forUser($user)['available']);
+
+            if ($amount > $available) {
+                throw ValidationException::withMessages([
+                    'amount' => 'Enter an amount up to the withdrawal amount available.',
+                ]);
+            }
+
+            $quote = Withdrawal::quote($amount);
+
+            $user->withdrawals()->create([
+                'amount' => $quote['amount'],
+                'admin_charge' => $quote['admin_charge'],
+                'tds' => $quote['tds'],
+                'grand_amount' => $quote['grand_amount'],
+                'status' => Withdrawal::STATUS_PENDING,
+            ]);
+        });
+
+        return redirect()
+            ->route('dashboard.section', 'withdrawal-list')
+            ->with('status', 'Withdrawal request submitted.');
+    }
+
     public function updateWallet(Request $request): RedirectResponse
     {
         $request->merge([
@@ -431,6 +486,27 @@ class DashboardController extends Controller
         }
 
         return $counts;
+    }
+
+    /**
+     * @return array{currentBalance: float, availableAmount: float, minimumAmount: float, amount: float, fee: float, grandPayout: float}
+     */
+    private function withdrawalForm(User $user, IncomeWalletSummary $incomeWalletSummary): array
+    {
+        $currentBalance = round((float) $incomeWalletSummary->forUser($user)['available'], 2);
+        $availableAmount = Withdrawal::availableAmount($currentBalance);
+        $amount = old('amount');
+        $quotedAmount = is_numeric($amount) ? (float) $amount : $availableAmount;
+        $quote = Withdrawal::quote(max($quotedAmount, 0));
+
+        return [
+            'currentBalance' => $currentBalance,
+            'availableAmount' => $availableAmount,
+            'minimumAmount' => Withdrawal::MIN_AMOUNT,
+            'amount' => $quote['amount'],
+            'fee' => $quote['fee'],
+            'grandPayout' => $quote['grand_amount'],
+        ];
     }
 
     private function account(Request $request): User
