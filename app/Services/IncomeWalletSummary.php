@@ -17,7 +17,7 @@ class IncomeWalletSummary
      * @return array{
      *     totalIncome: float,
      *     available: float,
-     *     incomes: list<array{label: string, amount: float}>,
+     *     incomes: list<array{label: string, amount: float, subtotal?: bool}>,
      *     deductions: list<array{label: string, amount: float}>
      * }
      */
@@ -26,6 +26,9 @@ class IncomeWalletSummary
         UserAutoPoolMemberList::syncFor($user);
         $members = UserAutoPoolMemberList::sideMemberCounts($user);
 
+        $levelOne = round((float) $user->levelIncomeHistories()->where('level', LevelIncomeHistory::LEVEL_ONE)->sum('income'), 2);
+        $levelTwo = round((float) $user->levelIncomeHistories()->where('level', LevelIncomeHistory::LEVEL_TWO)->sum('income'), 2);
+
         $incomes = [
             [
                 'label' => 'Franchise Income',
@@ -33,11 +36,16 @@ class IncomeWalletSummary
             ],
             [
                 'label' => '3x Matrix Level 1 Income',
-                'amount' => round((float) $user->levelIncomeHistories()->where('level', LevelIncomeHistory::LEVEL_ONE)->sum('income'), 2),
+                'amount' => $levelOne,
             ],
             [
                 'label' => '3x Matrix Level 2 Income',
-                'amount' => round((float) $user->levelIncomeHistories()->where('level', LevelIncomeHistory::LEVEL_TWO)->sum('income'), 2),
+                'amount' => $levelTwo,
+            ],
+            [
+                'label' => 'Total Matrix Level Income',
+                'amount' => round($levelOne + $levelTwo, 2),
+                'subtotal' => true,
             ],
         ];
 
@@ -84,7 +92,10 @@ class IncomeWalletSummary
             ];
         }
 
-        $totalIncome = round(array_sum(array_column($incomes, 'amount')), 2);
+        $totalIncome = round(array_sum(array_map(
+            fn (array $row): float => ($row['subtotal'] ?? false) ? 0.0 : (float) $row['amount'],
+            $incomes,
+        )), 2);
         $withdrawal = 0.0;
         $debit = round((float) $user->walletEntries()->where('direction', WalletEntry::DEBIT)->sum('amount'), 2);
 

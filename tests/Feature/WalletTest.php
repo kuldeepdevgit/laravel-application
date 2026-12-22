@@ -211,6 +211,8 @@ class WalletTest extends TestCase
                 '₹150.00',
                 '3x Matrix Level 2 Income',
                 '₹80.00',
+                'Total Matrix Level Income',
+                '₹230.00',
                 '4x Matrix Self Income',
                 '₹40.00',
                 '4x Matrix Sponsor Income',

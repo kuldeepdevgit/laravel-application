@@ -16,7 +16,7 @@
                 <td>{{ $formatIncome((float) $incomeWallet['totalIncome']) }}</td>
             </tr>
             @foreach ($incomeWallet['incomes'] as $row)
-                <tr>
+                <tr @if (! empty($row['subtotal'])) class="income-wallet-subtotal" @endif>
                     <th scope="row">{{ $row['label'] }}</th>
                     <td>{{ $formatIncome((float) $row['amount']) }}</td>
                 </tr>

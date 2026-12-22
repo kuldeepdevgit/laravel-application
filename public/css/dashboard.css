@@ -476,6 +476,13 @@ body.dash-body {
     font-weight: 700;
 }
 
+.income-wallet tbody tr.income-wallet-subtotal th,
+.income-wallet tbody tr.income-wallet-subtotal td {
+    background: #e7f6ec;
+    color: #1b7a34;
+    font-weight: 700;
+}
+
 .income-wallet tbody tr.income-wallet-deduction td {
     color: #dc2626;
 }
