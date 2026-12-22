@@ -9,7 +9,6 @@ use App\Models\Package;
 use App\Models\Template;
 use App\Models\User;
 use App\Models\UserPackageQualification;
-use App\Models\WalletEntry;
 use App\Services\FranchiseIncomeCache;
 use App\Services\FranchiseIncomeRow;
 use App\Services\IncomeWalletSummary;
@@ -137,18 +136,6 @@ class DashboardController extends Controller
         $levelTwoTotal = $section === 'matrix-level-income'
             ? round((float) $user->levelIncomeHistories()->where('level', LevelIncomeHistory::LEVEL_TWO)->sum('income'), 2)
             : null;
-        $walletEntries = $section === 'wallet'
-            ? $user->walletEntries()
-                ->latest('id')
-                ->paginate(15)
-                ->withQueryString()
-            : null;
-        $walletCreditTotal = $walletEntries instanceof LengthAwarePaginator
-            ? round((float) $user->walletEntries()->where('direction', WalletEntry::CREDIT)->sum('amount'), 2)
-            : null;
-        $walletDebitTotal = $walletEntries instanceof LengthAwarePaginator
-            ? round((float) $user->walletEntries()->where('direction', WalletEntry::DEBIT)->sum('amount'), 2)
-            : null;
         $qualification = $section === 'qualification'
             ? $user->packageQualifications()
                 ->with('package')
@@ -207,12 +194,6 @@ class DashboardController extends Controller
             'levelIncomeTotal' => $levelIncomeTotal,
             'levelOneTotal' => $levelOneTotal,
             'levelTwoTotal' => $levelTwoTotal,
-            'walletEntries' => $walletEntries,
-            'walletBalance' => $walletCreditTotal === null || $walletDebitTotal === null
-                ? null
-                : round($walletCreditTotal - $walletDebitTotal, 2),
-            'walletCreditTotal' => $walletCreditTotal,
-            'walletDebitTotal' => $walletDebitTotal,
             'incomeWallet' => $section === 'wallet' ? $incomeWalletSummary->forUser($user) : null,
             'qualification' => $qualification,
             'qualificationPackages' => $qualificationPackages,

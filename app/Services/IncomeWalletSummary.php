@@ -35,17 +35,8 @@ class IncomeWalletSummary
                 'amount' => round((float) $user->incomes()->where('type', Income::TYPE_FRANCHISE)->sum('amount'), 2),
             ],
             [
-                'label' => '3x Matrix Level 1 Income',
-                'amount' => $levelOne,
-            ],
-            [
-                'label' => '3x Matrix Level 2 Income',
-                'amount' => $levelTwo,
-            ],
-            [
                 'label' => 'Total Matrix Level Income',
                 'amount' => round($levelOne + $levelTwo, 2),
-                'subtotal' => true,
             ],
         ];
 
