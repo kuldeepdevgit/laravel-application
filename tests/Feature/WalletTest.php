@@ -72,7 +72,7 @@ class WalletTest extends TestCase
             ->assertSee('Income Wallet')
             ->assertSee('Income Heading')
             ->assertSee('Total Income')
-            ->assertSee('Franchise Income')
+            ->assertSee('Total Franchise Income')
             ->assertSee('Total Available Balance')
             ->assertSee('₹160.00')
             ->assertDontSee('Wallet History')
@@ -119,10 +119,10 @@ class WalletTest extends TestCase
         $this->actingAs($sponsor)
             ->get('/dashboard/wallet')
             ->assertOk()
-            ->assertSee('₹120.00')
             ->assertSee('₹160.00')
-            ->assertSee('₹40.00')
-            ->assertSee('Total Wallet Debit')
+            ->assertDontSee('₹120.00')
+            ->assertDontSee('₹40.00')
+            ->assertDontSee('Total Wallet Debit')
             ->assertDontSee('Wallet History')
             ->assertDontSee('Wallet debit')
             ->assertDontSee('Franchise income · NB-700007');
@@ -206,7 +206,7 @@ class WalletTest extends TestCase
             ->assertSeeInOrder([
                 'Income Heading',
                 'Income',
-                'Franchise Income',
+                'Total Franchise Income',
                 '₹160.00',
                 'Total Matrix Level Income',
                 '₹230.00',
@@ -228,8 +228,6 @@ class WalletTest extends TestCase
                 '₹0.00',
                 'Total Withdrawal',
                 '₹0.00',
-                'Total Wallet Debit',
-                '₹0.00',
                 'Total Income',
                 '₹458.00',
                 'Total Available Balance',
@@ -238,6 +236,7 @@ class WalletTest extends TestCase
             ->assertDontSee('₹900.00')
             ->assertDontSee('3x Matrix Level 1 Income')
             ->assertDontSee('3x Matrix Level 2 Income')
+            ->assertDontSee('Total Wallet Debit')
             ->assertDontSee('Wallet History');
     }
 }

@@ -7,7 +7,6 @@ use App\Models\LevelIncomeHistory;
 use App\Models\User;
 use App\Models\UserAutoPoolMemberList;
 use App\Models\UserAutoPoolTree;
-use App\Models\WalletEntry;
 
 class IncomeWalletSummary
 {
@@ -31,7 +30,7 @@ class IncomeWalletSummary
 
         $incomes = [
             [
-                'label' => 'Franchise Income',
+                'label' => 'Total Franchise Income',
                 'amount' => round((float) $user->incomes()->where('type', Income::TYPE_FRANCHISE)->sum('amount'), 2),
             ],
             [
@@ -88,15 +87,13 @@ class IncomeWalletSummary
             $incomes,
         )), 2);
         $withdrawal = 0.0;
-        $debit = round((float) $user->walletEntries()->where('direction', WalletEntry::DEBIT)->sum('amount'), 2);
 
         return [
             'totalIncome' => $totalIncome,
-            'available' => round($totalIncome - $withdrawal - $debit, 2),
+            'available' => round($totalIncome - $withdrawal, 2),
             'incomes' => $incomes,
             'deductions' => [
                 ['label' => 'Total Withdrawal', 'amount' => $withdrawal],
-                ['label' => 'Total Wallet Debit', 'amount' => $debit],
             ],
         ];
     }
