@@ -66,6 +66,10 @@
                             <dt>Total BV</dt>
                             <dd>{{ $order->formattedTotalBv() }}</dd>
                         </div>
+                        <div>
+                            <dt>Total DCB</dt>
+                            <dd>{{ $order->formattedTotalDcb() }}</dd>
+                        </div>
                         @if ($order->franchiseIncome)
                             <div>
                                 <dt>Franchise income</dt>

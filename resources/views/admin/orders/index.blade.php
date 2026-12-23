@@ -46,6 +46,7 @@
                                     <th scope="col" class="order-wrap">Products</th>
                                     <th scope="col">Total</th>
                                     <th scope="col">Total BV</th>
+                                    <th scope="col">Total DCB</th>
                                     <th scope="col">Status</th>
                                     <th scope="col">Action</th>
                                 </tr>
@@ -86,6 +87,7 @@
                                         </td>
                                         <td>{{ $order->formattedTotal() }}</td>
                                         <td>{{ $order->formattedTotalBv() }}</td>
+                                        <td>{{ $order->formattedTotalDcb() }}</td>
                                         <td><span class="order-status is-{{ $order->status }}">{{ $order->statusLabel() }}</span></td>
                                         <td>@include('admin.orders.status-actions', ['order' => $order, 'details' => true])</td>
                                     </tr>

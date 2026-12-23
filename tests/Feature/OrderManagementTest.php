@@ -81,6 +81,7 @@ class OrderManagementTest extends TestCase
             'shipping' => 40,
             'total' => 220,
             'total_bv' => 160,
+            'total_dcb' => 51,
         ]);
 
         OrderItem::factory()->for($order)->for($product)->create([
@@ -120,6 +121,8 @@ class OrderManagementTest extends TestCase
             ->assertSee('BV 80.00')
             ->assertSee('Line BV 160.00')
             ->assertSee('Total BV')
+            ->assertSee('Total DCB')
+            ->assertSee('51.00')
             ->assertSee('Pending')
             ->assertSee('Confirm')
             ->assertSee('Rejected')
@@ -164,6 +167,8 @@ class OrderManagementTest extends TestCase
             ->assertSee('Line BV')
             ->assertSee('160.00')
             ->assertSee('Total BV')
+            ->assertSee('Total DCB')
+            ->assertSee('51.00')
             ->assertDontSee('Hidden Oil');
     }
 
