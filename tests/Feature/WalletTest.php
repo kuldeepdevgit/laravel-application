@@ -206,6 +206,8 @@ class WalletTest extends TestCase
             ->assertSeeInOrder([
                 'Income Heading',
                 'Income',
+                'Total DCB Income',
+                '₹0.00',
                 'Total Franchise Income',
                 '₹160.00',
                 'Total Matrix Level Income',
@@ -238,5 +240,50 @@ class WalletTest extends TestCase
             ->assertDontSee('3x Matrix Level 2 Income')
             ->assertDontSee('Total Wallet Debit')
             ->assertDontSee('Wallet History');
+    }
+
+    public function test_the_income_wallet_lists_total_dcb_income_first_from_confirmed_orders(): void
+    {
+        $member = User::factory()->create();
+        $other = User::factory()->create();
+
+        Order::factory()->for($member)->create([
+            'status' => 'confirmed',
+            'total_dcb' => 25.50,
+        ]);
+        Order::factory()->for($member)->create([
+            'status' => 'confirmed',
+            'total_dcb' => 10,
+        ]);
+        Order::factory()->for($member)->create([
+            'status' => 'pending',
+            'total_dcb' => 80,
+        ]);
+        Order::factory()->for($member)->create([
+            'status' => 'rejected',
+            'total_dcb' => 40,
+        ]);
+        Order::factory()->for($other)->create([
+            'status' => 'confirmed',
+            'total_dcb' => 900,
+        ]);
+
+        $this->actingAs($member)
+            ->get('/dashboard/wallet')
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Income Heading',
+                'Income',
+                'Total DCB Income',
+                '₹35.50',
+                'Total Franchise Income',
+                'Total Income',
+                '₹35.50',
+                'Total Available Balance',
+                '₹35.50',
+            ])
+            ->assertDontSee('₹80.00')
+            ->assertDontSee('₹40.00')
+            ->assertDontSee('₹900.00');
     }
 }

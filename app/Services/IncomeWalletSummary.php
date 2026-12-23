@@ -31,6 +31,10 @@ class IncomeWalletSummary
 
         $incomes = [
             [
+                'label' => 'Total DCB Income',
+                'amount' => round((float) $user->orders()->where('status', 'confirmed')->sum('total_dcb'), 2),
+            ],
+            [
                 'label' => 'Total Franchise Income',
                 'amount' => round((float) $user->incomes()->where('type', Income::TYPE_FRANCHISE)->sum('amount'), 2),
             ],
