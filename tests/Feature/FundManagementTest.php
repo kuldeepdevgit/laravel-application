@@ -205,12 +205,16 @@ class FundManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Send Fund')
             ->assertSee('User name')
+            ->assertSee('Wallet')
+            ->assertSee('Income Wallet')
+            ->assertSee('Fund Wallet')
             ->assertSee('Amount (USDT)')
             ->assertSee('Remark');
 
         $this->actingAs($admin)
             ->post('/admin/funds/send', [
                 'user_name' => 'memberone',
+                'wallet' => 'fund_wallet',
                 'amount' => '25.00',
                 'remark' => 'Welcome credit',
             ])

@@ -23,6 +23,14 @@
                 </div>
 
                 <div class="mb-3">
+                    <label class="form-label" for="wallet">Wallet</label>
+                    <select class="form-select" id="wallet" name="wallet">
+                        <option value="income_wallet" @selected(old('wallet', 'income_wallet') === 'income_wallet')>Income Wallet</option>
+                        <option value="fund_wallet" @selected(old('wallet') === 'fund_wallet')>Fund Wallet</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
                     <label class="form-label" for="amount">Amount (USDT)</label>
                     <input class="form-control" id="amount" name="amount" type="number" value="{{ old('amount') }}" min="0" step="0.01" placeholder="0.00">
                 </div>
