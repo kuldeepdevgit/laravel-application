@@ -296,25 +296,36 @@ class User extends Authenticatable
     }
 
     /**
-     * Confirmed order DCB from members who joined directly under this account.
+     * Confirmed orders from members who joined directly under this account.
+     *
+     * @return Builder<Order>
      */
-    public function directMemberDcb(): float
+    public function directMemberDcbOrders(): Builder
     {
         $keys = $this->sponsorMatchKeys();
+        $query = Order::query()
+            ->with('user')
+            ->where('status', 'confirmed')
+            ->latest('id');
 
         if ($keys === []) {
-            return 0.0;
+            return $query->whereRaw('0 = 1');
         }
 
         $placeholders = implode(', ', array_fill(0, count($keys), '?'));
 
-        return round((float) Order::query()
-            ->where('status', 'confirmed')
-            ->whereHas('user', function (Builder $query) use ($keys, $placeholders): void {
-                $query->whereKeyNot($this->getKey())
-                    ->whereRaw('LOWER(sponsor_name) IN ('.$placeholders.')', $keys);
-            })
-            ->sum('total_dcb'), 2);
+        return $query->whereHas('user', function (Builder $query) use ($keys, $placeholders): void {
+            $query->whereKeyNot($this->getKey())
+                ->whereRaw('LOWER(sponsor_name) IN ('.$placeholders.')', $keys);
+        });
+    }
+
+    /**
+     * Confirmed order DCB from members who joined directly under this account.
+     */
+    public function directMemberDcb(): float
+    {
+        return round((float) $this->directMemberDcbOrders()->sum('total_dcb'), 2);
     }
 
     /**

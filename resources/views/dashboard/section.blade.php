@@ -70,6 +70,12 @@
             <p class="text-secondary">{{ $intro }}</p>
             @include('dashboard.qualification')
         </section>
+    @elseif ($section === 'dcb-income-history')
+        <section class="panel">
+            <h2>{{ $heading }}</h2>
+            <p class="text-secondary">{{ $intro }}</p>
+            @include('dashboard.dcb-income')
+        </section>
     @elseif ($section === 'franchise-income-history')
         <section class="panel">
             <h2>{{ $heading }}</h2>

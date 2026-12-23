@@ -77,7 +77,7 @@ class WalletTest extends TestCase
             ->assertSee('₹160.00')
             ->assertDontSee('Wallet History')
             ->assertDontSee('Franchise income · NB-500005')
-            ->assertSeeInOrder(['Franchise Income History', '3x Matrix Level Income', 'Income Wallet']);
+            ->assertSeeInOrder(['DCB Income History', 'Franchise Income History', '3x Matrix Level Income', 'Income Wallet']);
 
         $this->actingAs($sponsor)
             ->get('/dashboard/franchise-income-history')

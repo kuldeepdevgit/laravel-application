@@ -79,6 +79,7 @@ class DashboardController extends Controller
             'activation-upgrade' => ['Activation/ Upgrade', 'Activation and upgrade options for your account will be listed here.'],
             'fund-wallet' => ['Fund Wallet', 'Your fund wallet will be shown here.'],
             'income-report' => ['Income Report', 'Income recorded on your account will be listed here.'],
+            'dcb-income-history' => ['DCB Income History', 'Confirmed orders from members who joined directly under you add their total DCB to this income.'],
             'franchise-income-history' => ['Franchise Income History', 'When an admin approves an order that lists you as the franchise sponsor, you receive 10% of its total BV.'],
             'matrix-level-income' => ['3x Matrix Level Income', 'This income has two levels. 20% of a confirmed order\'s BV is split in half: level 1 and level 2 each receive 10%.'],
             'wallet' => ['Income Wallet', 'Every income type on your account is listed here, with the available balance after withdrawals.'],
@@ -113,6 +114,12 @@ class DashboardController extends Controller
             'matching-right-team' => $user->binaryTeamMembers(User::POSITION_RIGHT),
             default => null,
         };
+        $dcbOrders = $section === 'dcb-income-history'
+            ? $user->directMemberDcbOrders()->paginate(15)->withQueryString()
+            : null;
+        $dcbIncomeTotal = $section === 'dcb-income-history'
+            ? $user->directMemberDcb()
+            : null;
         $franchiseRows = $section === 'franchise-income-history'
             ? $franchiseIncomeCache->forUser((int) $user->getKey())
             : null;
@@ -194,6 +201,8 @@ class DashboardController extends Controller
             'orders' => $history['orders'],
             'orderSearch' => $history['orderSearch'],
             'orderTotal' => $history['orderTotal'],
+            'dcbOrders' => $dcbOrders,
+            'dcbIncomeTotal' => $dcbIncomeTotal,
             'franchiseIncomes' => $franchiseIncomes,
             'franchiseIncomeTotal' => $franchiseRows instanceof \Illuminate\Support\Collection
                 ? round((float) $franchiseRows->sum(fn (FranchiseIncomeRow $row): float => $row->amountValue), 2)
