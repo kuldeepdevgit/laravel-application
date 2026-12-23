@@ -242,26 +242,46 @@ class WalletTest extends TestCase
             ->assertDontSee('Wallet History');
     }
 
-    public function test_the_income_wallet_lists_total_dcb_income_first_from_confirmed_orders(): void
+    public function test_the_income_wallet_lists_total_dcb_income_first_from_direct_member_orders(): void
     {
-        $member = User::factory()->create();
+        $member = User::factory()->create([
+            'name' => 'Priya Shah',
+            'user_name' => 'GSI300001',
+        ]);
+        $direct = User::factory()->create([
+            'sponsor_name' => 'gsi300001',
+        ]);
+        $namedDirect = User::factory()->create([
+            'sponsor_name' => 'Priya Shah',
+        ]);
+        $indirect = User::factory()->create([
+            'sponsor_name' => $direct->user_name,
+        ]);
         $other = User::factory()->create();
 
         Order::factory()->for($member)->create([
             'status' => 'confirmed',
+            'total_dcb' => 70,
+        ]);
+        Order::factory()->for($direct)->create([
+            'status' => 'confirmed',
             'total_dcb' => 25.50,
         ]);
-        Order::factory()->for($member)->create([
+        Order::factory()->for($namedDirect)->create([
             'status' => 'confirmed',
             'total_dcb' => 10,
         ]);
-        Order::factory()->for($member)->create([
+        Order::factory()->for($direct)->create([
             'status' => 'pending',
             'total_dcb' => 80,
         ]);
-        Order::factory()->for($member)->create([
+        Order::factory()->for($direct)->create([
             'status' => 'rejected',
             'total_dcb' => 40,
+        ]);
+        Order::factory()->for($indirect)->create([
+            'status' => 'confirmed',
+            'total_dcb' => 15,
         ]);
         Order::factory()->for($other)->create([
             'status' => 'confirmed',
@@ -282,8 +302,10 @@ class WalletTest extends TestCase
                 'Total Available Balance',
                 '₹35.50',
             ])
+            ->assertDontSee('₹70.00')
             ->assertDontSee('₹80.00')
             ->assertDontSee('₹40.00')
+            ->assertDontSee('₹15.00')
             ->assertDontSee('₹900.00');
     }
 }

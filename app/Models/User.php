@@ -296,6 +296,28 @@ class User extends Authenticatable
     }
 
     /**
+     * Confirmed order DCB from members who joined directly under this account.
+     */
+    public function directMemberDcb(): float
+    {
+        $keys = $this->sponsorMatchKeys();
+
+        if ($keys === []) {
+            return 0.0;
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($keys), '?'));
+
+        return round((float) Order::query()
+            ->where('status', 'confirmed')
+            ->whereHas('user', function (Builder $query) use ($keys, $placeholders): void {
+                $query->whereKeyNot($this->getKey())
+                    ->whereRaw('LOWER(sponsor_name) IN ('.$placeholders.')', $keys);
+            })
+            ->sum('total_dcb'), 2);
+    }
+
+    /**
      * Paid or confirmed order BV for a team-list row.
      */
     public function formattedSelfInvestment(): string
