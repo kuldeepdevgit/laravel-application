@@ -14,6 +14,8 @@ class AdminTest extends TestCase
     {
         $this->get('/admin')->assertRedirect('/login');
         $this->get('/admin/customers')->assertRedirect('/login');
+        $this->get('/admin/committee/members')->assertRedirect('/login');
+        $this->get('/admin/committee/history')->assertRedirect('/login');
         $this->get('/admin/categories')->assertRedirect('/login');
         $this->get('/admin/products')->assertRedirect('/login');
         $this->get('/admin/orders')->assertRedirect('/login');
@@ -39,6 +41,14 @@ class AdminTest extends TestCase
 
         $this->actingAs($member)
             ->get('/admin/customers')
+            ->assertForbidden();
+
+        $this->actingAs($member)
+            ->get('/admin/committee/members')
+            ->assertForbidden();
+
+        $this->actingAs($member)
+            ->get('/admin/committee/history')
             ->assertForbidden();
 
         $this->actingAs($member)
@@ -154,6 +164,10 @@ class AdminTest extends TestCase
             ->assertSee('Franchise Members')
             ->assertSee('Franchise Members')
             ->assertSee('Open franchise members')
+            ->assertSee('Committee')
+            ->assertSee('Committee Member')
+            ->assertSee('Committee History')
+            ->assertSee('Open committee')
             ->assertSee('Category')
             ->assertSee('Product')
             ->assertSee('Order Management')

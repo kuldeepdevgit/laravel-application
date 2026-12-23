@@ -24,6 +24,23 @@
             </a>
         </div>
     </details>
+    <details class="dash-group" @if (request()->routeIs('admin.committee.*')) open @endif>
+        <summary class="dash-item">
+            <i class="bi bi-person-badge" aria-hidden="true"></i>
+            <span>Committee</span>
+            <i class="bi bi-chevron-right dash-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="dash-sub">
+            <a class="dash-subitem @if (request()->routeIs('admin.committee.members')) is-active @endif" href="{{ route('admin.committee.members') }}" @if (request()->routeIs('admin.committee.members')) aria-current="page" @endif>
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <span>Committee Member</span>
+            </a>
+            <a class="dash-subitem @if (request()->routeIs('admin.committee.history')) is-active @endif" href="{{ route('admin.committee.history') }}" @if (request()->routeIs('admin.committee.history')) aria-current="page" @endif>
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                <span>Committee History</span>
+            </a>
+        </div>
+    </details>
     <a class="dash-item @if (request()->routeIs('admin.categories.*')) is-active @endif" href="{{ route('admin.categories.index') }}" @if (request()->routeIs('admin.categories.*')) aria-current="page" @endif>
         <i class="bi bi-grid" aria-hidden="true"></i>
         <span>Category</span>

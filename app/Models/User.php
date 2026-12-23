@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['company_id', 'name', 'sponsor_name', 'position', 'a_match', 'user_name', 'user_role', 'is_franchise', 'email', 'phone_number', 'address', 'city', 'state', 'zip_code', 'usdt_bep20', 'bank_name', 'account_name', 'account_number', 'ifsc_code', 'google_pay', 'phonepe', 'user_paid', 'activation_date', 'password'])]
+#[Fillable(['company_id', 'name', 'sponsor_name', 'position', 'a_match', 'user_name', 'user_role', 'is_franchise', 'is_committee', 'email', 'phone_number', 'address', 'city', 'state', 'zip_code', 'usdt_bep20', 'bank_name', 'account_name', 'account_number', 'ifsc_code', 'google_pay', 'phonepe', 'user_paid', 'activation_date', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -43,6 +43,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'activation_date' => 'date',
             'is_franchise' => 'boolean',
+            'is_committee' => 'boolean',
             'position' => 'integer',
             'user_paid' => 'integer',
             'password' => 'hashed',
@@ -66,6 +67,11 @@ class User extends Authenticatable
     public function isFranchise(): bool
     {
         return (bool) $this->is_franchise;
+    }
+
+    public function isCommittee(): bool
+    {
+        return (bool) $this->is_committee;
     }
 
     /**
@@ -249,6 +255,14 @@ class User extends Authenticatable
     public function packageQualifications(): HasMany
     {
         return $this->hasMany(UserPackageQualification::class);
+    }
+
+    /**
+     * @return HasMany<CommitteeHistory, $this>
+     */
+    public function committeeHistories(): HasMany
+    {
+        return $this->hasMany(CommitteeHistory::class);
     }
 
     /**

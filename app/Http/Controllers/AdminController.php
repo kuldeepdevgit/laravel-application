@@ -24,6 +24,7 @@ class AdminController extends Controller
             'bannerCount' => Banner::query()->count(),
             'customerCount' => User::query()->inCompany($companyId)->count(),
             'franchiseCount' => User::query()->inCompany($companyId)->where('is_franchise', true)->count(),
+            'committeeCount' => User::query()->inCompany($companyId)->where('is_committee', true)->count(),
             'orderCount' => Order::query()->count(),
         ]);
     }

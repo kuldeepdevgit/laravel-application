@@ -55,6 +55,13 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function committee(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_committee' => true,
+        ]);
+    }
+
     /**
      * The seeded super admin: id 1, superadmin@software.com, role super_admin.
      */

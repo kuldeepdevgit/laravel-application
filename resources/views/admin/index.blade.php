@@ -22,6 +22,12 @@
         </div>
         <div class="col-sm-6 col-xl-3">
             <article class="stat-card">
+                <span>Committee members</span>
+                <strong>{{ $committeeCount }}</strong>
+            </article>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <article class="stat-card">
                 <span>Products</span>
                 <strong>{{ $productCount }}</strong>
             </article>
@@ -71,6 +77,13 @@
                 <h2>Franchise Members</h2>
                 <p class="text-secondary">See every franchise member. Their user ID can be entered as a franchise sponsor ID.</p>
                 <a class="btn dash-btn" href="{{ route('admin.franchises.index') }}">Open franchise members</a>
+            </section>
+        </div>
+        <div class="col-lg-3">
+            <section class="panel h-100">
+                <h2>Committee</h2>
+                <p class="text-secondary">See every committee member and the committee add and remove history.</p>
+                <a class="btn dash-btn" href="{{ route('admin.committee.members') }}">Open committee</a>
             </section>
         </div>
         <div class="col-lg-3">

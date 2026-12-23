@@ -9,6 +9,7 @@ use App\Http\Controllers\BootstrapController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CommitteeController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CronJobController;
 use App\Http\Controllers\CustomerController;
@@ -51,6 +52,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
         Route::get('/franchises', [CustomerController::class, 'franchises'])->name('franchises.index');
         Route::post('/customers/{user}/franchise', [CustomerController::class, 'toggleFranchise'])->name('customers.franchise');
+        Route::get('/committee/members', [CommitteeController::class, 'members'])->name('committee.members');
+        Route::post('/committee/members', [CommitteeController::class, 'store'])->name('committee.members.store');
+        Route::post('/committee/members/{user}', [CommitteeController::class, 'toggle'])->name('committee.toggle');
+        Route::get('/committee/history', [CommitteeController::class, 'history'])->name('committee.history');
         Route::get('/customers/{user}/edit', [CustomerController::class, 'edit'])->name('customers.edit');
         Route::put('/customers/{user}', [CustomerController::class, 'update'])->name('customers.update');
         Route::post('/customers/{user}/login', [CustomerController::class, 'login'])->name('customers.login');
