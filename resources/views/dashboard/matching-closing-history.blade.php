@@ -5,18 +5,6 @@
             <strong>₹{{ number_format((float) $matchingIncomeTotal, 2) }}</strong>
         </article>
     </div>
-    <div class="col-sm-4">
-        <article class="stat-card">
-            <span>Self Income</span>
-            <strong>₹{{ number_format((float) $matchingSelfIncomeTotal, 2) }}</strong>
-        </article>
-    </div>
-    <div class="col-sm-4">
-        <article class="stat-card">
-            <span>Sponsor Income</span>
-            <strong>₹{{ number_format((float) $matchingSponsorIncomeTotal, 2) }}</strong>
-        </article>
-    </div>
 </div>
 
 @if ($matchingClosings->isEmpty())

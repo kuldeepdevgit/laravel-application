@@ -168,8 +168,6 @@ class DashboardController extends Controller
                 ->withQueryString()
             : null;
         $matchingIncomeTotal = null;
-        $matchingSelfIncomeTotal = null;
-        $matchingSponsorIncomeTotal = null;
         $withdrawals = $section === 'withdrawal-list' && Schema::hasTable('withdrawals')
             ? $user->withdrawals()
                 ->latest('id')
@@ -178,14 +176,9 @@ class DashboardController extends Controller
             : null;
 
         if ($matchingClosings instanceof LengthAwarePaginator) {
-            $matchingSums = $user->matchingDailyClosings()
+            $matchingIncomeTotal = round((float) $user->matchingDailyClosings()
                 ->active()
-                ->selectRaw('COALESCE(SUM(total_income), 0) as total_income, COALESCE(SUM(self_income), 0) as self_income, COALESCE(SUM(sponsor_income), 0) as sponsor_income')
-                ->first();
-
-            $matchingIncomeTotal = round((float) $matchingSums?->getAttribute('total_income'), 2);
-            $matchingSelfIncomeTotal = round((float) $matchingSums?->getAttribute('self_income'), 2);
-            $matchingSponsorIncomeTotal = round((float) $matchingSums?->getAttribute('sponsor_income'), 2);
+                ->sum('total_income'), 2);
         }
 
         return view('dashboard.section', [
@@ -219,8 +212,6 @@ class DashboardController extends Controller
             'qualificationPackages' => $qualificationPackages,
             'matchingClosings' => $matchingClosings,
             'matchingIncomeTotal' => $matchingIncomeTotal,
-            'matchingSelfIncomeTotal' => $matchingSelfIncomeTotal,
-            'matchingSponsorIncomeTotal' => $matchingSponsorIncomeTotal,
             'withdrawals' => $withdrawals,
         ]);
     }

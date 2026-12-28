@@ -308,4 +308,78 @@ class WalletTest extends TestCase
             ->assertDontSee('₹15.00')
             ->assertDontSee('₹900.00');
     }
+
+    public function test_the_income_wallet_counts_closing_history_sponsor_income(): void
+    {
+        $member = User::factory()->create([
+            'user_name' => 'GSI300001',
+        ]);
+        $direct = User::factory()->create([
+            'sponsor_name' => 'GSI300001',
+        ]);
+        $other = User::factory()->create();
+
+        UserMatchingDailyClosing::factory()->create([
+            'user_id' => $member->id,
+            'matching_date' => '2026-12-02',
+            'total_income' => 1450,
+            'self_income' => 725,
+            'sponsor_income' => 725,
+        ]);
+        UserMatchingDailyClosing::factory()->create([
+            'user_id' => $member->id,
+            'matching_date' => '2026-12-13',
+            'total_income' => 1350,
+            'self_income' => 675,
+            'sponsor_income' => 675,
+        ]);
+        UserMatchingDailyClosing::factory()->create([
+            'user_id' => $member->id,
+            'matching_date' => '2026-12-01',
+            'total_income' => 80,
+            'self_income' => 40,
+            'sponsor_income' => 80,
+            'deleted_at' => 1,
+        ]);
+        UserMatchingDailyClosing::factory()->create([
+            'user_id' => $direct->id,
+            'total_income' => 50,
+            'self_income' => 25,
+            'sponsor_income' => 25.50,
+        ]);
+        UserMatchingDailyClosing::factory()->create([
+            'user_id' => $other->id,
+            'total_income' => 900,
+            'self_income' => 450,
+            'sponsor_income' => 900,
+        ]);
+
+        $this->actingAs($member)
+            ->get('/dashboard/matching-closing-history')
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Total Income',
+                '₹2,800.00',
+            ])
+            ->assertSee('Self Income')
+            ->assertSee('Sponsor Income')
+            ->assertDontSee('₹1,400.00');
+
+        $this->actingAs($member)
+            ->get('/dashboard/wallet')
+            ->assertOk()
+            ->assertSeeInOrder([
+                '4x Matrix Self Income',
+                '₹1,400.00',
+                '4x Matrix Sponsor Income',
+                '₹1,400.00',
+                'Total Income',
+                '₹2,800.00',
+                'Total Available Balance',
+                '₹2,800.00',
+            ])
+            ->assertDontSee('₹25.50')
+            ->assertDontSee('₹80.00')
+            ->assertDontSee('₹900.00');
+    }
 }
