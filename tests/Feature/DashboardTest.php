@@ -92,7 +92,9 @@ class DashboardTest extends TestCase
             ->assertDontSee('Member desk')
             ->assertSee('Account status')
             ->assertSee('Inactive')
-            ->assertSee('Not activated');
+            ->assertSee('Not activated')
+            ->assertDontSee('Open Brightpath')
+            ->assertDontSee('Choose template');
     }
 
     public function test_a_paid_member_is_shown_as_active(): void

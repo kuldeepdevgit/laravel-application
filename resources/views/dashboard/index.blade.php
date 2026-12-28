@@ -74,7 +74,7 @@
     </div>
 
     <div class="row g-3">
-        <div class="col-lg-7">
+        <div class="col-12">
             <section class="panel">
                 <h2>Account</h2>
                 <dl class="row mb-0">
@@ -114,15 +114,6 @@
                     <dt class="col-sm-3">Template</dt>
                     <dd class="col-sm-9 mb-0">{{ $template->name ?? 'Ecommerce' }} is the public home page.</dd>
                 </dl>
-            </section>
-        </div>
-        <div class="col-lg-5">
-            <section class="panel">
-                <h2>Next</h2>
-                <div class="d-flex flex-wrap gap-2">
-                    <a class="btn dash-btn" href="{{ route('bootstrap.home') }}">Open Brightpath</a>
-                    <a class="btn btn-outline-dark" href="{{ route('templates.index') }}">Choose template</a>
-                </div>
             </section>
         </div>
     </div>
