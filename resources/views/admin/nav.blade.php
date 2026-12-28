@@ -75,6 +75,27 @@
             </a>
         </div>
     </details>
+    <details class="dash-group" @if (request()->routeIs('admin.withdrawals.*')) open @endif>
+        <summary class="dash-item">
+            <i class="bi bi-cash-coin" aria-hidden="true"></i>
+            <span>Withdrawal Management</span>
+            <i class="bi bi-chevron-right dash-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="dash-sub">
+            <a class="dash-subitem @if (request()->routeIs('admin.withdrawals.index') && request()->route('status') === 'pending') is-active @endif" href="{{ route('admin.withdrawals.index', 'pending') }}" @if (request()->routeIs('admin.withdrawals.index') && request()->route('status') === 'pending') aria-current="page" @endif>
+                <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                <span>Pending List</span>
+            </a>
+            <a class="dash-subitem @if (request()->routeIs('admin.withdrawals.index') && request()->route('status') === 'approved') is-active @endif" href="{{ route('admin.withdrawals.index', 'approved') }}" @if (request()->routeIs('admin.withdrawals.index') && request()->route('status') === 'approved') aria-current="page" @endif>
+                <i class="bi bi-check-circle" aria-hidden="true"></i>
+                <span>Approve List</span>
+            </a>
+            <a class="dash-subitem @if (request()->routeIs('admin.withdrawals.index') && request()->route('status') === 'rejected') is-active @endif" href="{{ route('admin.withdrawals.index', 'rejected') }}" @if (request()->routeIs('admin.withdrawals.index') && request()->route('status') === 'rejected') aria-current="page" @endif>
+                <i class="bi bi-x-circle" aria-hidden="true"></i>
+                <span>Rejected List</span>
+            </a>
+        </div>
+    </details>
     <details class="dash-group" @if (request()->routeIs('admin.auto-pool.*')) open @endif>
         <summary class="dash-item">
             <i class="bi bi-diagram-3" aria-hidden="true"></i>

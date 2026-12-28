@@ -109,6 +109,13 @@
         </div>
         <div class="col-lg-3">
             <section class="panel h-100">
+                <h2>Withdrawal Management</h2>
+                <p class="text-secondary">Review pending withdrawal requests, then see approved and rejected requests.</p>
+                <a class="btn dash-btn" href="{{ route('admin.withdrawals.index', 'pending') }}">Open withdrawals</a>
+            </section>
+        </div>
+        <div class="col-lg-3">
+            <section class="panel h-100">
                 <h2>Auto Pool Management</h2>
                 <p class="text-secondary">See every silver, gold, and diamond auto pool seat.</p>
                 <a class="btn dash-btn" href="{{ route('admin.auto-pool.index') }}">Open auto pool</a>

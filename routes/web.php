@@ -25,6 +25,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SmtpSettingController;
 use App\Http\Controllers\TemplateController;
+use App\Http\Controllers\WithdrawalController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -75,6 +76,10 @@ Route::middleware('auth')->group(function () {
         Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::get('/incomes/franchise', [IncomeController::class, 'franchise'])->name('incomes.franchise');
+        Route::get('/withdrawals/{status}', [WithdrawalController::class, 'index'])
+            ->whereIn('status', ['pending', 'approved', 'rejected'])
+            ->name('withdrawals.index');
+        Route::patch('/withdrawals/{withdrawal}/status', [WithdrawalController::class, 'updateStatus'])->name('withdrawals.status');
         Route::get('/auto-pool', [AutoPoolController::class, 'index'])->name('auto-pool.index');
         Route::get('/auto-pool/tree', [AutoPoolController::class, 'tree'])->name('auto-pool.tree');
         Route::get('/investment', [InvestmentSettingController::class, 'edit'])->name('investment.edit');
