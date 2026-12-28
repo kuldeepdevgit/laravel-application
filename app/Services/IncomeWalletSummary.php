@@ -62,10 +62,6 @@ class IncomeWalletSummary
                 'label' => '4x Matrix Self Income',
                 'amount' => $matchingSelf,
             ];
-            $incomes[] = [
-                'label' => '4x Matrix Sponsor Income',
-                'amount' => $matchingSponsor,
-            ];
         }
 
         foreach ([

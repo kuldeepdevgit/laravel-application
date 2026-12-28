@@ -214,8 +214,6 @@ class WalletTest extends TestCase
                 '₹230.00',
                 '4x Matrix Self Income',
                 '₹40.00',
-                '4x Matrix Sponsor Income',
-                '₹10.00',
                 '2x Matrix Silver Self Income',
                 '₹9.00',
                 '2x Matrix Silver Sponsor Income',
@@ -231,13 +229,14 @@ class WalletTest extends TestCase
                 'Total Withdrawal',
                 '₹0.00',
                 'Total Income',
-                '₹458.00',
+                '₹448.00',
                 'Total Available Balance',
-                '₹458.00',
+                '₹448.00',
             ])
             ->assertDontSee('₹900.00')
             ->assertDontSee('3x Matrix Level 1 Income')
             ->assertDontSee('3x Matrix Level 2 Income')
+            ->assertDontSee('4x Matrix Sponsor Income')
             ->assertDontSee('Total Wallet Debit')
             ->assertDontSee('Wallet History');
     }
@@ -309,7 +308,7 @@ class WalletTest extends TestCase
             ->assertDontSee('₹900.00');
     }
 
-    public function test_the_income_wallet_counts_closing_history_sponsor_income(): void
+    public function test_the_income_wallet_counts_closing_history_self_income_only(): void
     {
         $member = User::factory()->create([
             'user_name' => 'GSI300001',
@@ -371,13 +370,13 @@ class WalletTest extends TestCase
             ->assertSeeInOrder([
                 '4x Matrix Self Income',
                 '₹1,400.00',
-                '4x Matrix Sponsor Income',
-                '₹1,400.00',
                 'Total Income',
-                '₹2,800.00',
+                '₹1,400.00',
                 'Total Available Balance',
-                '₹2,800.00',
+                '₹1,400.00',
             ])
+            ->assertDontSee('4x Matrix Sponsor Income')
+            ->assertDontSee('₹2,800.00')
             ->assertDontSee('₹25.50')
             ->assertDontSee('₹80.00')
             ->assertDontSee('₹900.00');
