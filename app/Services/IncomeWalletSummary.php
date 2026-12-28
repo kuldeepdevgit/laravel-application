@@ -44,25 +44,10 @@ class IncomeWalletSummary
             ],
         ];
 
-        $matching = $user->matchingDailyClosings()
-            ->active()
-            ->selectRaw('COALESCE(SUM(self_income), 0) as self_income, COALESCE(SUM(sponsor_income), 0) as sponsor_income, COALESCE(SUM(total_income), 0) as total_income')
-            ->first();
-        $matchingSelf = round((float) $matching?->getAttribute('self_income'), 2);
-        $matchingSponsor = round((float) $matching?->getAttribute('sponsor_income'), 2);
-        $matchingTotal = round((float) $matching?->getAttribute('total_income'), 2);
-
-        if ($matchingSelf + $matchingSponsor < 0.01 && $matchingTotal >= 0.01) {
-            $incomes[] = [
-                'label' => '4x Matrix Matching Income',
-                'amount' => $matchingTotal,
-            ];
-        } else {
-            $incomes[] = [
-                'label' => '4x Matrix Self Income',
-                'amount' => $matchingSelf,
-            ];
-        }
+        $incomes[] = [
+            'label' => '4x Matrix Total Income',
+            'amount' => round((float) $user->matchingDailyClosings()->active()->sum('total_income'), 2),
+        ];
 
         foreach ([
             UserAutoPoolTree::POOL_SILVER => 'Silver',
