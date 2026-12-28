@@ -361,8 +361,8 @@ class WalletTest extends TestCase
                 'Total Income',
                 '₹2,800.00',
             ])
-            ->assertSee('Self Income')
-            ->assertSee('Sponsor Income')
+            ->assertDontSee('Self Income')
+            ->assertDontSee('Sponsor Income')
             ->assertDontSee('₹1,400.00');
 
         $this->actingAs($member)
