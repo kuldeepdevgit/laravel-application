@@ -45,6 +45,12 @@
         </dl>
     </section>
 
+    <section class="panel mb-3">
+        <h2>Buy Product</h2>
+        <p class="text-secondary mb-3">Open the product page and buy from the full catalog.</p>
+        <a class="btn dash-btn" href="https://www.gsihomeshop.com/shop">Buy Product</a>
+    </section>
+
     <div class="row g-3 mb-3">
         <div class="col-6 col-xl-3">
             <article class="stat-card">

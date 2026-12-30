@@ -94,6 +94,10 @@
         <i class="bi bi-bag-check" aria-hidden="true"></i>
         <span>Order History</span>
     </a>
+    <a class="dash-item" href="https://www.gsihomeshop.com/shop">
+        <i class="bi bi-bag" aria-hidden="true"></i>
+        <span>Buy Product</span>
+    </a>
 
     @foreach ($groups as $group)
         @php

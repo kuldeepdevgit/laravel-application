@@ -50,6 +50,8 @@ class DashboardTest extends TestCase
             ->assertSee('avery@example.com')
             ->assertSee('Ref Link')
             ->assertSee('Order History')
+            ->assertSee('Buy Product')
+            ->assertSee('https://www.gsihomeshop.com/shop', false)
             ->assertDontSee('Category')
             ->assertDontSee('Company')
             ->assertSee('Manage Profile')
@@ -95,6 +97,17 @@ class DashboardTest extends TestCase
             ->assertSee('Not activated')
             ->assertDontSee('Open Brightpath')
             ->assertDontSee('Choose template');
+    }
+
+    public function test_the_dashboard_buy_product_option_opens_the_live_shop(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('Buy Product')
+            ->assertSee('https://www.gsihomeshop.com/shop', false);
     }
 
     public function test_a_paid_member_is_shown_as_active(): void
