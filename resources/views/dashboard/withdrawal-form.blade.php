@@ -20,7 +20,7 @@
     </div>
 
     <div class="mb-3">
-        <label class="form-label" for="fee">Fees (15%) <span class="text-danger">(*)</span></label>
+        <label class="form-label" for="fee">Franchise Sponsor Customer Working Withdrawal 15% <span class="text-danger">(*)</span></label>
         <input class="form-control" id="fee" type="text" value="{{ number_format((float) $withdrawalForm['fee'], 2, '.', '') }}" readonly>
     </div>
 
