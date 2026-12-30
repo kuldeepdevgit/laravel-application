@@ -18,7 +18,7 @@ class WithdrawalFormTest extends TestCase
         $this->post('/dashboard/withdrawal-now', ['amount' => 500])->assertRedirect('/login');
     }
 
-    public function test_the_form_shows_half_the_current_balance_and_the_charges(): void
+    public function test_the_form_shows_the_current_balance_and_the_charges(): void
     {
         $member = User::factory()->create();
         Income::factory()->for($member)->create([
@@ -33,15 +33,15 @@ class WithdrawalFormTest extends TestCase
             ->assertSee('Current Balance')
             ->assertSee('₹1,000.00')
             ->assertSee('Withdrawal Amount Available')
-            ->assertSee('500.00')
+            ->assertSee('1000.00')
             ->assertSee('Fees (15%)')
-            ->assertSee('75.00')
+            ->assertSee('150.00')
             ->assertSee('Grand Payout')
-            ->assertSee('425.00')
+            ->assertSee('850.00')
             ->assertSee('Minimum withdrawal ₹500.00')
             ->assertDontSee('Admin Charge')
             ->assertDontSee('TDS')
-            ->assertSee('Submit');
+            ->assertSee('<button class="btn dash-btn" type="submit" >Submit</button>', false);
     }
 
     public function test_a_member_can_submit_a_withdrawal_request(): void
@@ -53,7 +53,7 @@ class WithdrawalFormTest extends TestCase
         ]);
 
         $this->actingAs($member)
-            ->post('/dashboard/withdrawal-now', ['amount' => '500.00'])
+            ->post('/dashboard/withdrawal-now', ['amount' => '1000.00'])
             ->assertRedirect('/dashboard/withdrawal-list')
             ->assertSessionHas('status', 'Withdrawal request submitted.');
 
@@ -61,20 +61,20 @@ class WithdrawalFormTest extends TestCase
 
         $this->assertNotNull($withdrawal);
         $this->assertSame($member->id, $withdrawal->user_id);
-        $this->assertSame('500.00', $withdrawal->amount);
-        $this->assertSame('75.00', $withdrawal->admin_charge);
+        $this->assertSame('1000.00', $withdrawal->amount);
+        $this->assertSame('150.00', $withdrawal->admin_charge);
         $this->assertSame('0.00', $withdrawal->tds);
-        $this->assertSame('425.00', $withdrawal->grand_amount);
+        $this->assertSame('850.00', $withdrawal->grand_amount);
         $this->assertSame(Withdrawal::STATUS_PENDING, $withdrawal->status);
 
         $this->actingAs($member)
             ->get('/dashboard/withdrawal-list')
             ->assertOk()
             ->assertSee('Withdrawal request submitted.')
-            ->assertSee('₹500.00')
+            ->assertSee('₹1,000.00')
             ->assertSee('Fees')
-            ->assertSee('₹75.00')
-            ->assertSee('₹425.00')
+            ->assertSee('₹150.00')
+            ->assertSee('₹850.00')
             ->assertDontSee('Admin Charge')
             ->assertDontSee('TDS')
             ->assertSee('Pending');
@@ -84,10 +84,33 @@ class WithdrawalFormTest extends TestCase
             ->assertOk()
             ->assertSeeInOrder([
                 'Total Withdrawal',
-                '₹500.00',
+                '₹1,000.00',
                 'Total Available Balance',
-                '₹500.00',
+                '₹0.00',
             ]);
+    }
+
+    public function test_a_member_with_the_minimum_balance_can_submit_a_withdrawal(): void
+    {
+        $member = User::factory()->create();
+        Income::factory()->for($member)->create([
+            'amount' => 500,
+            'order_bv' => 5000,
+        ]);
+
+        $this->actingAs($member)
+            ->get('/dashboard/withdrawal-now')
+            ->assertOk()
+            ->assertSee('₹500.00')
+            ->assertSee('500.00')
+            ->assertSee('<button class="btn dash-btn" type="submit" >Submit</button>', false);
+
+        $this->actingAs($member)
+            ->post('/dashboard/withdrawal-now', ['amount' => '500.00'])
+            ->assertRedirect('/dashboard/withdrawal-list')
+            ->assertSessionHas('status', 'Withdrawal request submitted.');
+
+        $this->assertSame('500.00', Withdrawal::query()->first()?->amount);
     }
 
     public function test_a_member_cannot_withdraw_less_than_the_minimum(): void
@@ -117,7 +140,7 @@ class WithdrawalFormTest extends TestCase
 
         $this->actingAs($member)
             ->from('/dashboard/withdrawal-now')
-            ->post('/dashboard/withdrawal-now', ['amount' => '500.01'])
+            ->post('/dashboard/withdrawal-now', ['amount' => '1000.01'])
             ->assertRedirect('/dashboard/withdrawal-now')
             ->assertSessionHasErrors('amount');
 
@@ -136,12 +159,13 @@ class WithdrawalFormTest extends TestCase
             ->get('/dashboard/withdrawal-now')
             ->assertOk()
             ->assertSee('₹49.00')
-            ->assertSee('24.50')
-            ->assertSee('Minimum withdrawal ₹500.00');
+            ->assertSee('49.00')
+            ->assertSee('Minimum withdrawal ₹500.00')
+            ->assertSee('<button class="btn dash-btn" type="submit" disabled>Submit</button>', false);
 
         $this->actingAs($member)
             ->from('/dashboard/withdrawal-now')
-            ->post('/dashboard/withdrawal-now', ['amount' => '24.50'])
+            ->post('/dashboard/withdrawal-now', ['amount' => '49.00'])
             ->assertRedirect('/dashboard/withdrawal-now')
             ->assertSessionHasErrors('amount');
 

@@ -22,8 +22,6 @@ class Withdrawal extends Model
 
     public const FEE_PERCENT = 15.0;
 
-    public const AVAILABLE_PERCENT = 50.0;
-
     public const MIN_AMOUNT = 500.0;
 
     protected $fillable = [
@@ -61,11 +59,11 @@ class Withdrawal extends Model
     }
 
     /**
-     * Half of the current income-wallet balance can be withdrawn.
+     * The current income-wallet balance can be withdrawn, down to zero.
      */
     public static function availableAmount(float $currentBalance): float
     {
-        return round(max($currentBalance, 0) * self::AVAILABLE_PERCENT / 100, 2);
+        return round(max($currentBalance, 0), 2);
     }
 
     /**
